@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Icon — G 3D final preview</title>
+<style>
+  :root{--bg:#070910;--card:#10141e;--line:#222c3f;--txt:#eef3fb;--mut:#96a1b6;--gold:#ffc247;--orange:#ff8a3d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:Segoe UI,Tahoma,Arial,sans-serif}
+  .bar{background:linear-gradient(90deg,#2b1e00,#100c00);color:#ffd985;padding:7px 18px;font-size:12px;text-align:center;border-bottom:1px solid #5c4200}
+  .wrap{max-width:960px;margin:auto;padding:26px 20px 50px}
+  h1{font-size:23px;margin:0 0 4px;text-align:center}
+  .sub{color:var(--mut);font-size:12px;text-align:center;margin:0 0 24px}
+  .stage{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center}
+  @media(max-width:800px){.stage{grid-template-columns:1fr}}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;text-align:center}
+  .icon{width:350px;height:350px;max-width:100%;filter:drop-shadow(0 22px 34px rgba(0,0,0,.65))}
+  .box h2{font-size:15px;margin:0 0 12px}
+  .box p{color:var(--mut);font-size:12px;line-height:2;margin:0 0 14px;text-align:start}
+  .list{text-align:start;font-size:12px;line-height:2;color:var(--mut)}
+  .list b{color:var(--gold)}
+  .sizes{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+  .taskbar{margin-top:20px;padding:10px;border-radius:14px;background:linear-gradient(#171d2b,#0d111a);border:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .taskbar span{color:var(--dim);font-size:11px}
+  .note{margin-top:20px;color:var(--dim);font-size:11px;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="bar">PREVIEW / معاينة نهائية للأيقونة — لم تُصدَّر بعد</div>
+<div class="wrap">
+  <h1>GomizPlayer PRO IPTV — الأيقونة المعتمدة</h1>
+  <p class="sub">حرف G ثلاثي الأبعاد بأسلوب صورة المطوّر، مع إشارة IPTV</p>
+
+  <div class="stage">
+    <div class="box">
+      <svg class="icon" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#252d40"/><stop offset=".55" stop-color="#0b0f18"/><stop offset="1" stop-color="#05070c"/>
+          </linearGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff6da"/><stop offset=".25" stop-color="#ffd76a"/>
+            <stop offset=".55" stop-color="#ffb52e"/><stop offset=".8" stop-color="#945000"/><stop offset="1" stop-color="#ff9b18"/>
+          </linearGradient>
+          <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2b3448"/><stop offset=".45" stop-color="#0d1119"/><stop offset="1" stop-color="#04060a"/>
+          </linearGradient>
+          <linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff7a18"/><stop offset=".6" stop-color="#ffb52e"/><stop offset="1" stop-color="#fff1c4"/>
+          </linearGradient>
+          <filter id="ds" x="-30%" y="-30%" width="160%" height="180%">
+            <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity=".7"/>
+          </filter>
+          <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5"/>
+          </filter>
+        </defs>
+
+        <!-- base tile -->
+        <rect x="7" y="7" width="242" height="242" rx="58" fill="url(#bg)" stroke="url(#gold)" stroke-width="5" filter="url(#ds)"/>
+        <!-- brush streaks -->
+        <path d="M20 64 Q18 20 66 15" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+        <path d="M236 192 Q238 236 190 241" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+        <path d="M26 187 Q92 214 156 178" fill="none" stroke="url(#sweep)" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+        <path d="M176 34 Q212 46 224 78" fill="none" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+
+        <!-- G extrusion -->
+        <text x="128" y="150" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="172" font-weight="900" font-style="italic"
+              fill="#000" opacity=".85" transform="translate(7,9)" filter="url(#soft)">G</text>
+        <!-- G gold rim -->
+        <text x="128" y="146" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="172" font-weight="900" font-style="italic"
+              fill="url(#gold)" stroke="#6b3a00" stroke-width="6" paint-order="stroke">G</text>
+        <!-- G dark face -->
+        <text x="128" y="146" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="158" font-weight="900" font-style="italic"
+              fill="url(#face)" stroke="url(#gold)" stroke-width="4" paint-order="stroke">G</text>
+        <!-- highlight -->
+        <text x="128" y="146" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="158" font-weight="900" font-style="italic"
+              fill="none" stroke="#fff3cf" stroke-width="1.4" opacity=".45" transform="translate(-2,-3)">G</text>
+
+        <text x="128" y="215" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="900" letter-spacing="6" fill="url(#gold)">IPTV</text>
+      </svg>
+    </div>
+
+    <div class="box">
+      <h2>مواصفات التصميم</h2>
+      <p>حرف G مستوحى مباشرة من شعار المطوّر: وجه أسود لامع، حافة ذهبية ثلاثية الأبعاد، ظل عميق، وخطوط فرشاة برتقالية. كلمة IPTV صغيرة أسفله للدلالة على وظيفة التطبيق.</p>
+      <div class="list">
+        <div><b>الخلفية:</b> أسود داكن بتدرّج كحلي مع إطار ذهبي</div>
+        <div><b>الحرف:</b> G عريض مائل بثلاث طبقات (ظل / حافة / وجه)</div>
+        <div><b>الإشارة:</b> IPTV + خطوط بث برتقالية</div>
+        <div><b>التصدير:</b> ICO 16→256 و PNG 256</div>
+      </div>
+      <div class="sizes">
+        <svg width="64" height="64" viewBox="0 0 256 256"><rect x="7" y="7" width="242" height="242" rx="58" fill="#101725" stroke="#ffc247" stroke-width="6"/><text x="128" y="150" text-anchor="middle" font-family="Arial Black,Impact" font-size="172" font-weight="900" font-style="italic" fill="#ffc247">G</text><text x="128" y="146" text-anchor="middle" font-family="Arial Black,Impact" font-size="158" font-weight="900" font-style="italic" fill="#0b0f18" stroke="#ffc247" stroke-width="4">G</text></svg>
+        <svg width="32" height="32" viewBox="0 0 256 256"><rect x="7" y="7" width="242" height="242" rx="58" fill="#101725" stroke="#ffc247" stroke-width="9"/><text x="128" y="150" text-anchor="middle" font-family="Arial Black,Impact" font-size="172" font-weight="900" fill="#ffc247">G</text></svg>
+        <span style="color:var(--dim);font-size:11px">شريط المهام</span>
+      </div>
+      <div class="taskbar">
+        <svg width="28" height="28" viewBox="0 0 256 256"><rect x="7" y="7" width="242" height="242" rx="58" fill="#101725" stroke="#ffc247" stroke-width="9"/><text x="128" y="150" text-anchor="middle" font-family="Arial Black,Impact" font-size="172" font-weight="900" fill="#ffc247">G</text></svg>
+        <span>كما تظهر على شريط المهام في Windows</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">معاينة نهائية للأيقونة — لم تُصدَّر أو تُطبَّق بعد.<br>عند الاعتماد سأنشئ ملفات الأيقونة وأربطها بـ electron-builder.</div>
+</div>
+</body>
+</html>

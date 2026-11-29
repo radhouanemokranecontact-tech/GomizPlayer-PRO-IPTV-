@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-11-29T18:46:13.846Z",
+  "version": "2.0.7",
+  "releaseDate": "2026-11-29",
+  "reviewed": "2026-11-29",
+  "releasedAt": "2026-11-29T19:02:45Z",
+  "commit": "341004961fc715e9d86dffbbc88e8f5c757b3475",
+  "sourceHash": "a32230258690d1d2b2055e1cecd2f1fb9b94258bfa92f38bf0a8ef7b007d10e6",
+  "tests": {
+    "total": 35,
+    "passed": 35,
+    "failed": 0,
+    "file": "docs/test-results.json"
+  }
+}

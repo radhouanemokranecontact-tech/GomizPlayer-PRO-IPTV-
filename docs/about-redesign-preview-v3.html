@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About — المعاينة المعتمدة v3</title>
+<style>
+  :root{
+    --bg:#070910; --card:#0f131d; --card2:#151b29; --line:#222c3f;
+    --txt:#eef3fb; --mut:#96a1b6; --dim:#626d83;
+    --accent:#ff3d5a; --accent2:#ff8a3d; --gold:#ffc247;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:Segoe UI,Tahoma,Arial,sans-serif;font-size:14px}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;background:
+    radial-gradient(65% 38% at 80% -8%,rgba(255,61,90,.12),transparent 62%),
+    radial-gradient(55% 32% at 3% 100%,rgba(255,194,71,.07),transparent 62%)}
+  .bar{background:linear-gradient(90deg,#2b1e00,#100c00);color:#ffd985;padding:7px 18px;font-size:12px;text-align:center;border-bottom:1px solid #5c4200}
+  .wrap{max-width:1100px;margin:auto;padding:24px 20px 54px;position:relative}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+  .small{color:var(--mut);font-size:12px}
+  .switch{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px}
+  .switch button{border:0;background:transparent;color:var(--mut);padding:6px 14px;border-radius:999px;font-size:12px;cursor:pointer;font-weight:700}
+  .switch button.on{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff}
+
+  .brand-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:24px;padding:30px 30px 26px;background:linear-gradient(122deg,#171d2d 0%,#0d111a 58%,#1b1206 100%)}
+  .brand-hero:after{content:"";position:absolute;width:340px;height:340px;left:-110px;bottom:-210px;border:1px solid rgba(255,194,71,.16);border-radius:50%}
+  .appname{font-size:44px;font-weight:950;line-height:1.05;letter-spacing:-.5px;margin:0}
+  .appname .pro{font-size:20px;vertical-align:super;background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{font-size:15px;color:var(--gold);margin:8px 0 6px;font-weight:700}
+  .intro{color:var(--mut);line-height:1.95;max-width:760px;margin:0 0 14px;font-size:13px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .badge{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:11px}
+  .badge b{color:var(--txt)}
+  .cta{display:flex;gap:9px;flex-wrap:wrap}
+  .cta a{text-decoration:none;font-size:12px;font-weight:800;padding:9px 15px;border-radius:11px}
+  .cta a.main{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff}
+  .cta a.ghost{border:1px solid var(--line);color:var(--mut);background:var(--card2)}
+
+  .story{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  @media(max-width:800px){.story{grid-template-columns:1fr}}
+  .story div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .story .n{font-size:11px;color:var(--gold);font-weight:900;letter-spacing:1px}
+  .story b{display:block;margin:6px 0 4px;font-size:13px}
+  .story p{margin:0;color:var(--mut);font-size:11.5px;line-height:1.8}
+
+  .dev{display:flex;align-items:center;gap:20px;padding:20px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(125deg,#141a28,#0d1119);margin-bottom:16px}
+  @media(max-width:700px){.dev{flex-direction:column;text-align:center}}
+  .photo{width:150px;height:150px;flex:0 0 150px;display:grid;place-items:center;position:relative}
+  .photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+  .photo:after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,194,71,.16),transparent 68%);z-index:-1}
+  .dev h3{margin:0;font-size:22px}
+  .role{display:inline-block;margin:6px 0;color:var(--accent2);font-weight:700;font-size:12px}
+  .dev p{color:var(--mut);line-height:1.8;font-size:12px;margin:0 0 10px;max-width:680px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+  .stat b{display:block;font-size:19px;color:var(--gold);font-family:Consolas,monospace}
+  .stat span{font-size:11px;color:var(--mut)}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .card h2{margin:0 0 14px;font-size:14px;display:flex;align-items:center;gap:9px}
+  .card h2:before{content:"";width:5px;height:17px;border-radius:4px;background:linear-gradient(var(--accent),var(--gold))}
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .feat div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:11.5px;color:var(--mut)}
+  .feat div b{display:block;color:var(--txt);font-size:12px;margin-bottom:3px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--mut)}
+  .kv b{font-family:Consolas,monospace;color:var(--gold);font-weight:600}
+  .line{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .line:last-child{border-bottom:0}
+  .line .ic{width:34px;height:34px;border-radius:11px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);font-weight:900;flex:0 0 34px}
+  .line .m{flex:1;min-width:0}
+  .line .m b{display:block;font-size:12px}
+  .line .m small{display:block;color:var(--mut);font-size:10.5px;word-break:break-all}
+  .line .go{font-size:10.5px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--mut);text-decoration:none}
+  .safe{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:11.5px;color:var(--mut)}
+  .safe .d{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+  .safe button{margin-inline-start:auto;border:0;border-radius:9px;padding:7px 11px;font-size:11px;font-weight:800;background:var(--accent);color:#fff;cursor:pointer}
+  .keys{display:flex;flex-wrap:wrap;gap:7px}
+  .keys span{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:10.5px;color:var(--mut)}
+  .keys b{color:var(--gold);font-family:Consolas,monospace}
+  .legal{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--mut);font-size:11.5px;line-height:1.9}
+  .note{text-align:center;color:var(--dim);font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="bar" data-ar="PREVIEW / معاينة جديدة — التصميم الثاني بعد التطوير، لم يُطبَّق بعد" data-en="NEW PREVIEW — developed design #2, not implemented yet">PREVIEW / معاينة جديدة — التصميم الثاني بعد التطوير، لم يُطبَّق بعد</div>
+<div class="wrap">
+  <div class="top">
+    <div class="small" data-ar="صفحة حول — كل المعلومات في مكان واحد" data-en="About page — everything in one place">صفحة حول — كل المعلومات في مكان واحد</div>
+    <div class="switch"><button class="on" id="ar">العربية</button><button id="en">English</button></div>
+  </div>
+
+  <div class="brand-hero">
+    <h1 class="appname">GomizPlayer <span class="pro">PRO</span> IPTV</h1>
+    <div class="tagline" data-ar="مشغّلك الخاص. مصادرك الخاصة. بلا قنوات مفروضة." data-en="Your player. Your sources. No bundled channels.">مشغّلك الخاص. مصادرك الخاصة. بلا قنوات مفروضة.</div>
+    <p class="intro" data-ar="GomizPlayer PRO IPTV هو مشغّل وسائط سطح مكتب لـ Windows يعمل بشفافية مع مصادر IPTV/VOD التي تضيفها بنفسك: قوائم M3U/M3U8، بوابات Xtream، أو روابط بث مباشرة. لا يتضمن التطبيق أي قنوات أو اشتراكات؛ أنه يوفّر لك أدوات منظّمة لتنظيم المصادر، تشغيل البث بجودة عالية، متابعة الدليل، التنزيل، والتسجيل المجدول — مع واجهة عربية وإنجليزية كاملة وحماية لبياناتك المحلية." data-en="GomizPlayer PRO IPTV is a Windows desktop media player that works transparently with the IPTV/VOD sources you add yourself: M3U/M3U8 playlists, Xtream portals, or direct stream URLs. No channels or subscriptions are bundled — it gives you organized tools to manage sources, play streams in high quality, browse the guide, download, and schedule recordings, with full Arabic/English UI and local-first privacy.">GomizPlayer PRO IPTV هو مشغّل وسائط سطح مكتب لـ Windows يعمل بشفافية مع مصادر IPTV/VOD التي تضيفها بنفسك: قوائم M3U/M3U8، بوابات Xtream، أو روابط بث مباشرة. لا يتضمن التطبيق أي قنوات أو اشتراكات؛ أنه يوفّر لك أدوات منظّمة لتنظيم المصادر، تشغيل البث بجودة عالية، متابعة الدليل، التنزيل، والتسجيل المجدول — مع واجهة عربية وإنجليزية كاملة وحماية لبياناتك المحلية.</p>
+    <div class="badges">
+      <span class="badge"><b>2.0.6</b> <span data-ar="الإصدار" data-en="version">الإصدار</span></span>
+      <span class="badge"><b>Windows x64</b></span>
+      <span class="badge"><b>MIT</b> <span data-ar="ترخيص" data-en="license">ترخيص</span></span>
+      <span class="badge"><b>AR / EN</b></span>
+    </div>
+    <div class="cta">
+      <a class="main" href="#" data-ar="دليل الاستخدام" data-en="User guide">دليل الاستخدام</a>
+      <a class="ghost" href="#" data-ar="المستودع على GitHub" data-en="GitHub repository">المستودع على GitHub</a>
+    </div>
+  </div>
+
+  <div class="story">
+    <div><div class="n">01</div><b data-ar="خصوصية البيانات" data-en="Local-first privacy">خصوصية البيانات</b><p data-ar="قوائمك وبياناتك تبقى على جهازك. القياسات والتحديثات اختيارية ويمكن إيقافها من الإعدادات." data-en="Your playlists and data stay on your device. Telemetry and updates are optional and can be disabled.">قوائمك وبياناتك تبقى على جهازك. القياسات والتحديثات اختيارية ويمكن إيقافها من الإعدادات.</p></div>
+    <div><div class="n">02</div><b data-ar="تحكّم كامل" data-en="Full control">تحكّم كامل</b><p data-ar="تتيح لك ضبط جودة البث، الترجمات، الصوت، التخطيطات، والاختصارات حسب طريقة مشاهدتك." data-en="Adapt stream quality, subtitles, audio, layouts and shortcuts to the way you watch.">تتيح لك ضبط جودة البث، الترجمات، الصوت، التخطيطات، والاختصارات حسب طريقة مشاهدتك.</p></div>
+    <div><div class="n">03</div><b data-ar="أدوات PRO" data-en="PRO toolkit">أدوات PRO</b><p data-ar="فحص صحة القنوات، كشف التكرار، Catch-up، التسجيل المجدول، والرقابة الأبوية برمز PIN مستقل." data-en="Channel health scan, duplicate detection, catch-up, scheduled recording and parental controls with a dedicated PIN.">فحص صحة القنوات، كشف التكرار، Catch-up، التسجيل المجدول، والرقابة الأبوية برمز PIN مستقل.</p></div>
+  </div>
+
+  <div class="dev">
+    <div class="photo"><img src="developer.png" alt="Radhouane Mokrane"></div>
+    <div>
+      <h3>Radhouane Mokrane</h3>
+      <span class="role" data-ar="المطوّر والمصمّم — GomizPlayer PRO IPTV" data-en="Developer & designer — GomizPlayer PRO IPTV">المطوّر والمصمّم — GomizPlayer PRO IPTV</span>
+      <p data-ar="صانع التطبيق، صمّم واجهة GomizPlayer PRO IPTV وأدواته لتبقى تجربة IPTV سريعة، خاصة، وسهلة التحكم من أي مصدر يملكه المستخدم." data-en="Creator of the app; designed the GomizPlayer PRO IPTV interface and tools so IPTV stays fast, private and fully controlled by the user.">صانع التطبيق، صمّم واجهة GomizPlayer PRO IPTV وأدواته لتبقى تجربة IPTV سريعة، خاصة، وسهلة التحكم من أي مصدر يملكه المستخدم.</p>
+      <div class="cta"><a class="ghost" href="#" data-ar="تواصل مع المطوّر" data-en="Contact developer">تواصل مع المطوّر</a></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>2.0.6</b><span data-ar="إصدار التطبيق" data-en="App version">إصدار التطبيق</span></div>
+    <div class="stat"><b>x64</b><span data-ar="منصة Windows" data-en="Windows platform">منصة Windows</span></div>
+    <div class="stat"><b>MIT</b><span data-ar="ترخيص مفتوح" data-en="Open license">ترخيص مفتوح</span></div>
+    <div class="stat"><b>AR/EN</b><span data-ar="لغتان كاملتان" data-en="Two full languages">لغتان كاملتان</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2 data-ar="ماذا يوفّر التطبيق؟" data-en="What does the app offer?">ماذا يوفّر التطبيق؟</h2>
+      <div class="feat">
+        <div><b data-ar="مصادر IPTV/VOD" data-en="IPTV/VOD sources">مصادر IPTV/VOD</b><span data-ar="M3U، Xtream، روابط مباشرة" data-en="M3U, Xtream, direct URLs">M3U، Xtream، روابط مباشرة</span></div>
+        <div><b data-ar="محركات تشغيل" data-en="Playback engines">محركات تشغيل</b><span data-ar="HLS، TS، DASH، أصلي" data-en="HLS, TS, DASH, native">HLS، TS، DASH، أصلي</span></div>
+        <div><b data-ar="أدوات PRO" data-en="PRO tools">أدوات PRO</b><span data-ar="فحص، كشف تكرار، Catch-up، رقابة" data-en="Health, dedupe, catch-up, parental">فحص، كشف تكرار، Catch-up، رقابة</span></div>
+        <div><b>Multiview</b><span data-ar="6 قنوات · 4 تخطيطات" data-en="6 channels · 4 layouts">6 قنوات · 4 تخطيطات</span></div>
+        <div><b data-ar="تنزيلات ونسخ احتياطي" data-en="Downloads & backup">تنزيلات ونسخ احتياطي</b><span data-ar="تنزيل البث، حفظ محلي، تشخيص" data-en="Stream download, local backup, diagnostics">تنزيل البث، حفظ محلي، تشخيص</span></div>
+        <div><b data-ar="تحديثات آمنة" data-en="Safe updates">تحديثات آمنة</b><span data-ar="توقيع Ed25519 وتراجع تلقائي" data-en="Ed25519 signed, auto rollback">توقيع Ed25519 وتراجع تلقائي</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-ar="التفاصيل التقنية" data-en="Technical details">التفاصيل التقنية</h2>
+      <div class="kv"><span data-ar="الإصدار" data-en="Version">الإصدار</span><b>2.0.6</b></div>
+      <div class="kv"><span>Electron / Chromium</span><b>45.3.2</b></div>
+      <div class="kv"><span data-ar="تاريخ الإصدار الموحّد" data-en="Unified release date">تاريخ الإصدار الموحّد</span><b>2026-11-28T12:30:16Z</b></div>
+      <div class="kv"><span data-ar="بصمة المصدر" data-en="Source hash">بصمة المصدر</span><b>aec3ec87…</b></div>
+      <div class="kv"><span data-ar="الرخصة" data-en="License">الرخصة</span><b>MIT</b></div>
+      <div style="margin-top:14px"><div class="safe"><span class="d"></span><span data-ar="آخر إصدار سليم: 2.0.6 — لا أعطال" data-en="Last healthy version: 2.0.6 — no crashes">آخر إصدار سليم: 2.0.6 — لا أعطال</span><button data-ar="نسخة احتياطية" data-en="Snapshot">نسخة احتياطية</button></div></div>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:16px">
+    <div class="card">
+      <h2 data-ar="تواصل مع المطوّر" data-en="Contact the developer">تواصل مع المطوّر</h2>
+      <div class="line"><div class="ic">f</div><div class="m"><b>Facebook</b><small>facebook.com/profile.php?id=61595630273747</small></div><a class="go" href="#" data-ar="فتح" data-en="Open">فتح</a></div>
+      <div class="line"><div class="ic">@</div><div class="m"><b>Email</b><small>radhouanemokrane.contact@gmail.com</small></div><a class="go" href="#" data-ar="كتابة" data-en="Write">كتابة</a></div>
+      <div class="line"><div class="ic">GH</div><div class="m"><b>GitHub</b><small>GomizPlayer-PRO-IPTV-</small></div><a class="go" href="#" data-ar="فتح" data-en="Open">فتح</a></div>
+    </div>
+    <div class="card">
+      <h2 data-ar="اختصارات لوحة المفاتيح" data-en="Keyboard shortcuts">اختصارات لوحة المفاتيح</h2>
+      <div class="keys">
+        <span><b>Space</b> <span data-ar="تشغيل/إيقاف" data-en="play/pause">تشغيل/إيقاف</span></span>
+        <span><b>F</b> <span data-ar="ملء الشاشة" data-en="fullscreen">ملء الشاشة</span></span>
+        <span><b>M</b> <span data-ar="كتم" data-en="mute">كتم</span></span>
+        <span><b>←→</b> <span data-ar="تقديم" data-en="seek">تقديم</span></span>
+        <span><b>PgUp/Dn</b> <span data-ar="قناة" data-en="channel">قناة</span></span>
+        <span><b>Esc</b> <span data-ar="رجوع" data-en="back">رجوع</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="legal" data-ar="GomizPlayer PRO IPTV مرخّص بموجب MIT. لا يتضمن قنوات أو اشتراكات؛ أنت مسؤول عن مصادرك ومحتواها. الرقابة الأبوية مرشح داخل التطبيق وليست حاجزاً أمنياً على مستوى النظام. القياسات والتحديثات اختيارية. ملفات Windows غير موقّعة Authenticode وقد يعرض Windows تحذير ناشر غير معروف." data-en="GomizPlayer PRO IPTV is MIT licensed. It bundles no channels or subscriptions; you are responsible for your sources and their content. Parental controls are an in-app filter, not an OS security boundary. Telemetry and updates are optional. Windows binaries are not Authenticode-signed.">GomizPlayer PRO IPTV مرخّص بموجب MIT. لا يتضمن قنوات أو اشتراكات؛ أنت مسؤول عن مصادرك ومحتواها. الرقابة الأبوية مرشح داخل التطبيق وليست حاجزاً أمنياً على مستوى النظام. القياسات والتحديثات اختيارية. ملفات Windows غير موقّعة Authenticode وقد يعرض Windows تحذير ناشر غير معروف.</div>
+
+  <div class="note" data-ar="المعاينة النهائية v3 — لم يُطبَّق بعد. الصورة: docs/developer.png" data-en="Final preview v3 — not implemented yet. Image: docs/developer.png">المعاينة النهائية v3 — لم يُطبَّق بعد. الصورة: docs/developer.png</div>
+</div>
+<script>
+(function(){
+  const set=(lang)=>{
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    document.querySelectorAll('[data-ar]').forEach(e=>{e.textContent=e.getAttribute(lang==='ar'?'data-ar':'data-en')||e.textContent});
+    document.getElementById('ar').classList.toggle('on',lang==='ar');
+    document.getElementById('en').classList.toggle('on',lang==='en');
+  };
+  document.getElementById('ar').onclick=()=>set('ar');
+  document.getElementById('en').onclick=()=>set('en');
+})();
+</script>
+</body>
+</html>

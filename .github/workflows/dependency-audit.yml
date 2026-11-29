@@ -1,0 +1,25 @@
+name: Dependency audit (weekly)
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: npm audit (high+)
+        run: npm audit --audit-level=high
+      - name: Report runtime versions
+        run: node -p "JSON.stringify({electron:require('./node_modules/electron/package.json').version,ffmpeg:require('./node_modules/ffmpeg-static/package.json').version},null,2)"
