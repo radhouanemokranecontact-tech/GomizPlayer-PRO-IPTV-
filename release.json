@@ -1,15 +1,15 @@
 {
-  "version": "2.0.7",
-  "releasedAt": "2026-11-29T19:02:45Z",
-  "releaseDate": "2026-11-29",
-  "reviewed": "2026-11-29",
-  "previousVersion": "",
-  "releasePolicyAr": "إصدار واحد فقط متاح على GitHub هو v2.0.7 (Latest). لا توجد إصدارات أخرى.",
-  "releasePolicyEn": "Only one release is available on GitHub: v2.0.7 (Latest). No other releases exist.",
-  "titleAr": "GomizPlayer PRO IPTV 2.0.7",
-  "titleEn": "GomizPlayer PRO IPTV 2.0.7",
-  "summaryAr": "إصدار Windows x64 يوحّد التاريخ والوقت مع كل الإصلاحات الأمنية والوظيفية التي نُفّذت بعد تدقيق 2.0.6.",
-  "summaryEn": "Windows x64 release that unifies date and time with all security and functional fixes implemented after the 2.0.6 audit.",
+  "version": "2.0.8",
+  "releasedAt": "2026-11-30T02:05:08Z",
+  "releaseDate": "2026-11-30",
+  "reviewed": "2026-11-30",
+  "previousVersion": "2.0.7",
+  "releasePolicyAr": "الإصدار المستقر الحالي هو v2.0.8 (Latest)؛ يبقى v2.0.7 متاحاً كإصدار سابق.",
+  "releasePolicyEn": "Current stable release is v2.0.8 (Latest); v2.0.7 remains available as the previous release.",
+  "titleAr": "GomizPlayer PRO IPTV 2.0.8",
+  "titleEn": "GomizPlayer PRO IPTV 2.0.8",
+  "summaryAr": "إصدار Windows x64 يوحّد التاريخ والوقت، ويصلح سبب ملفات التنزيل الشبح على Windows، ويضيف اختباراً سلوكياً يمنع تراجعه، بعد أربع جولات تحقق جذري بالتطبيق الحقيقي والقنوات العامة.",
+  "summaryEn": "Windows x64 release with a unified date/time, fixing the phantom-download-file cause on Windows with a behavioral regression test, after four radical verification rounds on the real app with public channels.",
   "featuresAr": [
     "مصادر M3U/M3U8 وXtream والرابط المباشر؛ بث مباشر وأفلام ومسلسلات ودليل ومفضلة وبحث وسجل.",
     "تشغيل HLS وMPEG-TS/M2TS وMPEG-DASH المتوافق والوسائط الأصلية.",
@@ -40,7 +40,15 @@
     "توسيط العناصر الثلاثة عشر في الشريط الجانبي مع تثبيت الشعار ومحدد اللغة.",
     "فصل الرقابة الأبوية عن قفل التطبيق عبر PIN مستقل، وإصلاح تجاوز القفل وتلوث النموذج الأولي واستيراد النسخ الاحتياطي.",
     "إصلاح ترميز العربية في الوثائق ومنع تكراره بفحص تلقائي في CI.",
-    "زر التحديثات يستجيب الآن ويعرض حالة «لا يوجد تحديث» بوضوح بدل البقاء صامتاً في الوضع غير المعبّأ."
+    "زر التحديثات يستجيب الآن ويعرض حالة «لا يوجد تحديث» بوضوح بدل البقاء صامتاً في الوضع غير المعبّأ.",
+    "عاد التنزيل التفاضلي عبر إعادة blockMapUrl إلى latest.yml قبل التوقيع.",
+    "التسجيل اليدوي: إلغاء الفحص الوقائي الذي سبّب AggregateError، ومنع حذف الملف عند الإيقاف العادي.",
+    "مراجعة شاملة للكود: إخفاء تجزئة PIN عن الواجهة، تشديد assertTrustedSender، كشف EPG آمن، وإصلاحات استقرار التنزيل/المجدول والواجهة.",
+    "جولة تحقق ثالثة بالتطبيق الحقيقي والقنوات العامة: 26/26 خطوة و59 زراً آمناً، مع صور في docs/test-screenshots/run-3.",
+    "مراجعة سورس ثانية: إصلاح nativeToken، شريط الصوت، طابور scan، حفظ صوت Multiview، تركيز النوافذ، تاريخ/وقت القفل، مصادر LAN، وتمويه بيانات الدخول.",
+    "الجولة الرابعة: تحديد السبب الحقيقي لملفات التنزيل الشبح — الحذف الفوري أثناء قفل ffmpeg على Windows يفشل بخطأ EBUSY ويُبتلع دون إعادة محاولة.",
+    "أقل تعديل: تأجيل حذف ملفات التنزيل النشط إلى نهاية العملية مع إعادة محاولة محدودة بعد تحرير المقبض، وإبقاء الحذف الفوري للتنزيل غير النشط بدون تراجع.",
+    "اختبار سلوكي جديد يثبت فشل الكود القديم ونجاح الإصلاح على Windows، مع إبقاء الحذف العادي للتنزيلات غير النشطة."
   ],
   "fixesEn": [
     "About page fully redesigned; duplicate 'Add a source' button removed; oversized icon cards without text fixed.",
@@ -52,7 +60,15 @@
     "13 sidebar items centered while brand and language selector stay fixed.",
     "Parental controls separated from the app lock; app-lock bypass and prototype pollution fixed.",
     "Arabic encoding repaired with an automatic CI gate.",
-    "Update check button now reports 'up to date' explicitly instead of staying silent in unpackaged builds."
+    "Update check button now reports 'up to date' explicitly instead of staying silent in unpackaged builds.",
+    "Restored differential updates by injecting blockMapUrl into latest.yml before signing.",
+    "Manual recording: removed the preflight that caused AggregateError and stopped deleting the file on normal stop.",
+    "Full source assessment: hidden PIN hashes from renderer, strict trusted-sender path check, prototype-safe EPG map, and download/scheduler/UI stability fixes.",
+    "Third real-app verification run with public channels: 26/26 steps and 59 safe buttons, screenshots in docs/test-screenshots/run-3.",
+    "Second source review: fixed nativeToken placement, volume slider debounce, scan busy toast, Multiview volume/focus, modal focus, PIN lockout, LAN sources and URL masking.",
+    "Fourth round root cause: phantom download files — immediate unlink while ffmpeg holds the file fails with Windows EBUSY and was swallowed without retry.",
+    "Minimal fix: defer deletion of active downloads until the writer finishes, with bounded retries after handle release; inactive removal stays immediate with no regression.",
+    "New behavioral test proves the old code fails and the fix passes on Windows, while preserving normal removal of inactive downloads."
   ],
   "tests": [
     "test:ssrf",
@@ -89,20 +105,25 @@
     "test:visual-regression",
     "test:release-compliance",
     "test:resource-limits",
-    "test:privacy-visual"
+    "test:privacy-visual",
+    "test:vod-download-visual",
+    "test:manual-recording-visual",
+    "test:full-app-real",
+    "test:source-assessment-fixes",
+    "test:download-remove-behavior"
   ],
   "artifactsAr": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.7.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.7.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.7.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.8.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe.blockmap",
     "latest.yml (موقّع Ed25519 من CI)"
   ],
   "artifactsEn": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.7.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.7.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.7.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.8.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe.blockmap",
     "latest.yml (CI Ed25519-signed)"
   ],
-  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.7",
-  "runUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/runs/46298186309"
+  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8",
+  "runUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml"
 }

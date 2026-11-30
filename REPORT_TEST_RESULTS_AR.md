@@ -1,6 +1,6 @@
-# تقرير نتائج اختبار الإصدار 2.0.7
+# تقرير نتائج اختبار الإصدار 2.0.8
 
-**النطاق:** Windows x64 · **تاريخ الإصدار الموحّد:** 2026-11-29T19:02:45Z · **النسخة:** 2.0.7
+**النطاق:** Windows x64 · **تاريخ الإصدار الموحّد:** 2026-11-30T02:05:08Z · **النسخة:** 2.0.8
 
 هذا التقرير مُولَّد آلياً من `docs/test-results.json` و`release.json`؛ أي إصدار جديد يُعيد توليده ويُؤرشف هذا الملف تلقائياً.
 
@@ -8,58 +8,63 @@
 
 | الاختبار | النتيجة | المدة |
 |---|---|---|
-| test:ssrf | PASS | 495 ms |
-| test:classification | PASS | 422 ms |
-| test:secrets:audit | PASS | 416 ms |
-| test:backup | PASS | 426 ms |
-| test:update-guard | PASS | 418 ms |
-| test:manifest-signature | PASS | 441 ms |
-| test:epg-stream | PASS | 425 ms |
-| test:classification-parity | PASS | 412 ms |
-| test:net-guard | PASS | 458 ms |
-| test:hardening | PASS | 1027 ms |
-| test:pro | PASS | 1669 ms |
-| test:pro-ipc | PASS | 4792 ms |
-| test:media | PASS | 1735 ms |
-| test:player-engine | PASS | 415 ms |
-| test:multiview-overlay | PASS | 410 ms |
-| test:bugfix | PASS | 412 ms |
-| test:secrets | PASS | 592 ms |
-| test:ui | PASS | 21752 ms |
-| smoke | PASS | 17778 ms |
-| test:navigation | PASS | 3961 ms |
-| test:scheduled-recording | PASS | 45333 ms |
-| test:sidebar | PASS | 1490 ms |
-| test:download-progress | PASS | 16452 ms |
-| test:update-button | PASS | 2326 ms |
-| test:pin-rate-limit | PASS | 952 ms |
-| test:pin-visual | PASS | 3622 ms |
-| test:ssrf-lan | PASS | 422 ms |
-| test:ssrf-visual | PASS | 1868 ms |
-| test:recording-integrity | PASS | 417 ms |
-| test:recording-visual | PASS | 9609 ms |
-| test:audio-delay | PASS | 426 ms |
-| test:visual-regression | PASS | 2572 ms |
-| test:release-compliance | PASS | 413 ms |
-| test:resource-limits | PASS | 625 ms |
-| test:privacy-visual | PASS | 1691 ms |
+| test:ssrf | PASS | 459 ms |
+| test:classification | PASS | 435 ms |
+| test:secrets:audit | PASS | 429 ms |
+| test:backup | PASS | 441 ms |
+| test:update-guard | PASS | 436 ms |
+| test:manifest-signature | PASS | 451 ms |
+| test:epg-stream | PASS | 448 ms |
+| test:classification-parity | PASS | 423 ms |
+| test:net-guard | PASS | 472 ms |
+| test:hardening | PASS | 1032 ms |
+| test:pro | PASS | 1693 ms |
+| test:pro-ipc | PASS | 4823 ms |
+| test:media | PASS | 1762 ms |
+| test:player-engine | PASS | 422 ms |
+| test:multiview-overlay | PASS | 420 ms |
+| test:bugfix | PASS | 425 ms |
+| test:secrets | PASS | 608 ms |
+| test:ui | PASS | 21884 ms |
+| smoke | PASS | 17869 ms |
+| test:navigation | PASS | 4064 ms |
+| test:scheduled-recording | PASS | 45361 ms |
+| test:sidebar | PASS | 1557 ms |
+| test:download-progress | PASS | 2960 ms |
+| test:update-button | PASS | 2335 ms |
+| test:pin-rate-limit | PASS | 981 ms |
+| test:pin-visual | PASS | 3715 ms |
+| test:ssrf-lan | PASS | 435 ms |
+| test:ssrf-visual | PASS | 1531 ms |
+| test:recording-integrity | PASS | 437 ms |
+| test:recording-visual | PASS | 9651 ms |
+| test:audio-delay | PASS | 425 ms |
+| test:visual-regression | PASS | 2641 ms |
+| test:release-compliance | PASS | 422 ms |
+| test:resource-limits | PASS | 636 ms |
+| test:privacy-visual | PASS | 1631 ms |
+| test:vod-download-visual | PASS | 2011 ms |
+| test:manual-recording-visual | PASS | 8229 ms |
+| test:full-app-real | PASS | 34710 ms |
+| test:source-assessment-fixes | PASS | 3662 ms |
+| test:download-remove-behavior | PASS | 4026 ms |
 
-**النتيجة الإجمالية:** 35/35 PASS، و0 FAIL.
+**النتيجة الإجمالية:** 40/40 PASS، و0 FAIL.
 
 هذه اختبارات محلية/آلية على شيفرة الإصدار؛ **لا تثبت التوافق مع مزوّد IPTV حقيقي أو DRM**. لا يُدّعى دعم DRM، وملفات Windows غير موقّعة Authenticode، و`dist/latest.yml` المحلي غير موقّع بينما بيان CI موقّع.
 
 ## البناء والأصول
 
-- GomizPlayer-PRO-IPTV-Setup-2.0.7.exe
-- GomizPlayer-PRO-IPTV-Portable-2.0.7.exe
-- GomizPlayer-PRO-IPTV-Setup-2.0.7.exe.blockmap
+- GomizPlayer-PRO-IPTV-Setup-2.0.8.exe
+- GomizPlayer-PRO-IPTV-Portable-2.0.8.exe
+- GomizPlayer-PRO-IPTV-Setup-2.0.8.exe.blockmap
 - latest.yml (موقّع Ed25519 من CI)
 
 ## النشر
 
-- سير CI: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/runs/46298186309
-- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.7
-- Only one release is available on GitHub: v2.0.7 (Latest). No other releases exist.
+- سير CI: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml
+- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8
+- Current stable release is v2.0.8 (Latest); v2.0.7 remains available as the previous release.
 
 ## حدود التغطية
 
@@ -69,57 +74,62 @@
 
 ---
 
-# Version 2.0.7 Test Results (English)
+# Version 2.0.8 Test Results (English)
 
-Generated from `docs/test-results.json` and `release.json`. Reviewed 2026-11-29.
+Generated from `docs/test-results.json` and `release.json`. Reviewed 2026-11-30.
 
 | Test | Result | Duration |
 |---|---|---|
-| test:ssrf | PASS | 495 ms |
-| test:classification | PASS | 422 ms |
-| test:secrets:audit | PASS | 416 ms |
-| test:backup | PASS | 426 ms |
-| test:update-guard | PASS | 418 ms |
-| test:manifest-signature | PASS | 441 ms |
-| test:epg-stream | PASS | 425 ms |
-| test:classification-parity | PASS | 412 ms |
-| test:net-guard | PASS | 458 ms |
-| test:hardening | PASS | 1027 ms |
-| test:pro | PASS | 1669 ms |
-| test:pro-ipc | PASS | 4792 ms |
-| test:media | PASS | 1735 ms |
-| test:player-engine | PASS | 415 ms |
-| test:multiview-overlay | PASS | 410 ms |
-| test:bugfix | PASS | 412 ms |
-| test:secrets | PASS | 592 ms |
-| test:ui | PASS | 21752 ms |
-| smoke | PASS | 17778 ms |
-| test:navigation | PASS | 3961 ms |
-| test:scheduled-recording | PASS | 45333 ms |
-| test:sidebar | PASS | 1490 ms |
-| test:download-progress | PASS | 16452 ms |
-| test:update-button | PASS | 2326 ms |
-| test:pin-rate-limit | PASS | 952 ms |
-| test:pin-visual | PASS | 3622 ms |
-| test:ssrf-lan | PASS | 422 ms |
-| test:ssrf-visual | PASS | 1868 ms |
-| test:recording-integrity | PASS | 417 ms |
-| test:recording-visual | PASS | 9609 ms |
-| test:audio-delay | PASS | 426 ms |
-| test:visual-regression | PASS | 2572 ms |
-| test:release-compliance | PASS | 413 ms |
-| test:resource-limits | PASS | 625 ms |
-| test:privacy-visual | PASS | 1691 ms |
+| test:ssrf | PASS | 459 ms |
+| test:classification | PASS | 435 ms |
+| test:secrets:audit | PASS | 429 ms |
+| test:backup | PASS | 441 ms |
+| test:update-guard | PASS | 436 ms |
+| test:manifest-signature | PASS | 451 ms |
+| test:epg-stream | PASS | 448 ms |
+| test:classification-parity | PASS | 423 ms |
+| test:net-guard | PASS | 472 ms |
+| test:hardening | PASS | 1032 ms |
+| test:pro | PASS | 1693 ms |
+| test:pro-ipc | PASS | 4823 ms |
+| test:media | PASS | 1762 ms |
+| test:player-engine | PASS | 422 ms |
+| test:multiview-overlay | PASS | 420 ms |
+| test:bugfix | PASS | 425 ms |
+| test:secrets | PASS | 608 ms |
+| test:ui | PASS | 21884 ms |
+| smoke | PASS | 17869 ms |
+| test:navigation | PASS | 4064 ms |
+| test:scheduled-recording | PASS | 45361 ms |
+| test:sidebar | PASS | 1557 ms |
+| test:download-progress | PASS | 2960 ms |
+| test:update-button | PASS | 2335 ms |
+| test:pin-rate-limit | PASS | 981 ms |
+| test:pin-visual | PASS | 3715 ms |
+| test:ssrf-lan | PASS | 435 ms |
+| test:ssrf-visual | PASS | 1531 ms |
+| test:recording-integrity | PASS | 437 ms |
+| test:recording-visual | PASS | 9651 ms |
+| test:audio-delay | PASS | 425 ms |
+| test:visual-regression | PASS | 2641 ms |
+| test:release-compliance | PASS | 422 ms |
+| test:resource-limits | PASS | 636 ms |
+| test:privacy-visual | PASS | 1631 ms |
+| test:vod-download-visual | PASS | 2011 ms |
+| test:manual-recording-visual | PASS | 8229 ms |
+| test:full-app-real | PASS | 34710 ms |
+| test:source-assessment-fixes | PASS | 3662 ms |
+| test:download-remove-behavior | PASS | 4026 ms |
 
-**Total:** 35/35 PASS, 0 FAIL.
+**Total:** 40/40 PASS, 0 FAIL.
 
 These are local/automated tests; they do **not** prove compatibility with a real IPTV provider or DRM support. Windows binaries are not Authenticode-signed; the local `dist/latest.yml` is unsigned while the CI manifest is signed.
 
 ### Assets
 
-- GomizPlayer-PRO-IPTV-Setup-2.0.7.exe
-- GomizPlayer-PRO-IPTV-Portable-2.0.7.exe
-- GomizPlayer-PRO-IPTV-Setup-2.0.7.exe.blockmap
+- GomizPlayer-PRO-IPTV-Setup-2.0.8.exe
+- GomizPlayer-PRO-IPTV-Portable-2.0.8.exe
+- GomizPlayer-PRO-IPTV-Setup-2.0.8.exe.blockmap
 - latest.yml (CI Ed25519-signed)
 
 No real IPTV provider or DRM support tested. Windows binaries are not Authenticode-signed.

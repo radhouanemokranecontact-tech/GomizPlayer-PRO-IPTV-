@@ -1,6 +1,6 @@
 # GomizPlayer PRO IPTV — الدليل التقني | Technical Guide
 
-**الإصدار الموصوف / Version described:** 2.0.7 · **آخر مراجعة / Reviewed:** 2026-11-29
+**الإصدار الموصوف / Version described:** 2.0.8 · **آخر مراجعة / Reviewed:** 2026-11-30
 في PowerShell استخدم `npm.cmd` إذا كان تشغيل ملفات `npm.ps1` ممنوعاً بسياسة النظام. / In PowerShell, use `npm.cmd` when the system execution policy blocks `npm.ps1`.
 مصدر حقائق الإصدار هو الشيفرة و`package.json` ونتائج الاختبارات المسجلة في [`REPORT_TEST_RESULTS_AR.md`](REPORT_TEST_RESULTS_AR.md). لا تُعدّ الميزات غير المختبرة وعود توافق.
 
@@ -22,7 +22,7 @@
 ### التحديثات والبناء
 - التحديثات تعتمد `electron-updater` وبيان `latest.yml` موقعاً بـ Ed25519؛ يتحقق التطبيق من البيان والملف قبل التنزيل. التراجع الآمن مرتبط بحارس الإصدار.
 - `npm run dist` يبني NSIS وPortable x64 ويضع النتائج تحت `dist/v<version>/`.
-- إصدار 2.0.7 بُني محلياً وعلى GitHub Actions ونُشر [للعامة](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.7) بأصول Setup وPortable وblockmap و`latest.yml` الموقّع.
+- إصدار 2.0.8 بُني محلياً وعلى GitHub Actions ونُشر [للعامة](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8) بأصول Setup وPortable وblockmap و`latest.yml` الموقّع.
 - `dist/latest.yml` المحلي غير موقّع، بينما بيان CI المرفق بالإصدار موقّع ومتحقق منه. ملفات Windows لا تحمل توقيع Authenticode.
 
 ### الفحوص المنفذة والحدود
@@ -54,7 +54,7 @@ A Windows desktop IPTV/VOD player built with Electron and JavaScript. It manages
 ### Updates and builds
 - Updates use `electron-updater` and an Ed25519-signed `latest.yml`; the app validates the manifest and artifact before download. Safe rollback is handled by the update guard.
 - `npm run dist` builds the NSIS installer and x64 portable executable under `dist/v<version>/`.
-- Version 2.0.7 was built locally and by GitHub Actions and is [publicly released](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.7) with Setup, Portable, blockmap, and signed `latest.yml`.
+- Version 2.0.8 was built locally and by GitHub Actions and is [publicly released](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8) with Setup, Portable, blockmap, and signed `latest.yml`.
 - Local `dist/latest.yml` is unsigned, while the CI manifest attached to the release is signed and verified. Windows executables do not have Authenticode signatures.
 
 ### Verification and limits

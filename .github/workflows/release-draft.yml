@@ -74,6 +74,7 @@ jobs:
         shell: pwsh
         env:
           RELEASE_TAG: ${{ inputs.tag }}
+          PKG_VERSION: ${{ inputs.tag }}
           UPDATE_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_PRIVATE_KEY }}
         run: |
           $version = (node -p "require('./package.json').version").Trim()
@@ -83,6 +84,11 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($env:UPDATE_SIGNING_PRIVATE_KEY)) { throw 'Repository secret UPDATE_SIGNING_PRIVATE_KEY is required' }
           $manifest = 'dist/latest.yml'
           if (!(Test-Path -LiteralPath $manifest)) { throw 'electron-builder did not create dist/latest.yml' }
+          # F-07: restore differential updates. --publish never omits blockMapUrl;
+          # inject the uploaded blockmap URL before signing so it is covered by
+          # the Ed25519 signature and electron-updater can download only changed blocks.
+          node -e "const fs=require('fs'),y=require('js-yaml');const v=process.env.PKG_VERSION.replace(/^v/,''),t=process.env.RELEASE_TAG;const f='dist/latest.yml';const i=y.load(fs.readFileSync(f,'utf8'));const b='GomizPlayer-PRO-IPTV-Setup-'+v+'.exe.blockmap';i.files[0].blockMapUrl='https://github.com/${{ github.repository }}/releases/download/'+t+'/'+b;fs.writeFileSync(f,y.dump(i,{lineWidth:-1,noRefs:true}),'utf8');console.log('blockMapUrl='+i.files[0].blockMapUrl)"
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to inject blockMapUrl' }
           $keyPath = Join-Path $env:RUNNER_TEMP 'gomiz-update-signing-key.pem'
           try {
             [IO.File]::WriteAllText($keyPath, $env:UPDATE_SIGNING_PRIVATE_KEY, [Text.Encoding]::ASCII)

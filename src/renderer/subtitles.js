@@ -150,7 +150,7 @@ class SubtitleRenderer {
     const s = this.style;
     const base = Math.max(15, Math.min(34, window.innerHeight * 0.026));
     const fontPx = Math.round(base * (Number(s.size) || 100) / 100);
-    this.layer.style.bottom = (Number(s.bottom) || 8) + '%';
+    this.layer.style.bottom = (s.bottom === 0 ? 0 : (Number(s.bottom) || 8)) + '%';
     this.layer.querySelectorAll('.cue').forEach((el) => {
       el.style.fontSize = fontPx + 'px';
       el.style.color = s.color || '#fff';
@@ -163,6 +163,7 @@ class SubtitleRenderer {
     this.layer.textContent = '';
     this.pool = [];
     this.active.clear();
+    this.signature = null; // force a re-render when the same cues are re-applied
   }
 
   render(currentTime) {

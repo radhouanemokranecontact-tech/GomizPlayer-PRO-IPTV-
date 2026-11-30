@@ -27,7 +27,7 @@ function isPathInsideDir(targetPath, dirPath) {
   } catch (_) { return false; }
 }
 
-const { assertSafeUrl, safeGet, readLimited, isPrivateOrLocalHostname } = require('./net-guard');
+const { assertSafeUrl, safeGet, readLimited, isPrivateOrLocalHostname, isMetadataHostname } = require('./net-guard');
 
 function safeName(value) {
   let s = String(value || 'recording');
@@ -46,7 +46,10 @@ const { Downloads } = require('./downloads');
 const proIpc = require('./pro/ipc');
 const { applyFlags: applyProFlags } = require('./pro/flags');
 let proApi = null;
-app.on('before-quit', () => { try { if (proApi && proApi.shutdown) proApi.shutdown(); } catch (_) {} });
+app.on('before-quit', () => {
+  try { if (proApi && proApi.shutdown) proApi.shutdown(); } catch (_) {}
+  try { if (downloads && downloads.shutdownForReset) downloads.shutdownForReset(); } catch (_) {}
+});
 
 const MAX_PLAYLIST_BYTES = 30 * 1024 * 1024;
 const MAX_EPG_BYTES = 60 * 1024 * 1024;
@@ -136,9 +139,13 @@ function assertTrustedSender(event) {
   try {
     const url = event && event.senderFrame && event.senderFrame.url ? String(event.senderFrame.url) : '';
     if (url === INDEX_URL || url.startsWith(INDEX_URL + '#') || url.startsWith(INDEX_URL + '?')) return;
-    // Packaged (asar) builds load the renderer from a slightly different file:// path.
-    // Accept any local file URL that resolves to our own renderer/index.html.
-    if (/^file:\/\/\/.*[\\/]renderer[\\/]index\.html($|[?#])/i.test(url)) return;
+    // Only the app's own renderer/index.html is trusted. Resolve the file URL
+    // and compare with the real path instead of accepting any similarly named file.
+    if (/^file:\/\//i.test(url)) {
+      const got = path.resolve(fileURLToPath(url.split(/[?#]/)[0]));
+      const expected = path.resolve(path.join(__dirname, '..', 'renderer', 'index.html'));
+      if (got === expected) return;
+    }
   } catch (_) {}
   throw new Error('Untrusted sender');
 }
@@ -518,13 +525,18 @@ async function fetchText(url, headers, limit, timeoutMs = 45000, opts = {}) {
     await assertSafeUrl(String(url || ''), { blockLocalPrivate: block });
     // Always go through safeGet: manual redirects + decompression size cap.
     // guard:'all' validates the *connected* address on every hop (no DNS-rebinding window).
-    const res = await safeGet(String(url || ''), { headers: reqHeaders, signal: ctl.signal, timeoutMs, guard: block ? 'all' : 'none' });
+    const res = await safeGet(String(url || ''), { headers: reqHeaders, signal: ctl.signal, timeoutMs, guard: opts.guard || 'all' });
     if (res.status < 200 || res.status >= 300) { try { res.stream.destroy(); } catch (_) {} throw new Error('HTTP ' + res.status); }
     const buf = await readLimited(res.stream, limit);
     return { text: buf.toString('utf8'), finalUrl: res.finalUrl, bytes: buf.length };
   } finally {
     clearTimeout(timer);
   }
+}
+
+function guardForUrl(address) {
+  try { return isPrivateOrLocalHostname(new URL(String(address)).hostname) ? 'lan' : 'all'; }
+  catch (_) { return 'all'; }
 }
 
 async function readSourceText(source) {
@@ -549,7 +561,7 @@ async function readSourceText(source) {
     };
   }
 
-  const { text, finalUrl } = await fetchText(address, source.headers, MAX_PLAYLIST_BYTES);
+  const { text, finalUrl } = await fetchText(address, source.headers, MAX_PLAYLIST_BYTES, 45000, { guard: guardForUrl(address) });
   return { text, baseUri: finalUrl };
 }
 
@@ -1268,15 +1280,21 @@ function registerIpc() {
     // stop only the recording that the scheduler itself started (never a manual one that replaced it)
     stopRecording: async (file) => { if (!file || recordingPath === file) return stopRecordingInternal(); return { ok: false }; }
   });
-  ipcMain.handle('app:info', () => ({
+  ipcMain.handle('app:info', (event) => {
+    assertTrustedSender(event);
+    return {
     version: app.getVersion(),
     electron: process.versions.electron,
     chrome: process.versions.chrome,
     platform: process.platform,
     dataDir: app.getPath('userData')
-  }));
+    };
+  });
 
-  ipcMain.handle('app:demoPath', () => path.join(app.getAppPath(), 'sample', 'demo.m3u'));
+  ipcMain.handle('app:demoPath', (event) => {
+    assertTrustedSender(event);
+    return path.join(app.getAppPath(), 'sample', 'demo.m3u');
+  });
 
   ipcMain.handle('applock:verify', async (event, pin) => { assertTrustedSender(event); return verifyAppLockPin(pin); });
 
@@ -1420,6 +1438,9 @@ function registerIpc() {
     st.appLockSet = !!(store.settings && (store.settings.appLockHash || store.settings.appLockSalt || store.settings.appLockPin));
     delete st.appLockHash;
     delete st.appLockSalt;
+    // Parental PIN material must never reach the renderer.
+    delete st.proParentalPinHash;
+    delete st.proParentalPinSalt;
     return st;
   });
   ipcMain.handle('settings:patch', async (event, patch) => {
@@ -1432,6 +1453,7 @@ function registerIpc() {
     delete p.appLockHash; delete p.appLockSalt; delete p.appLockPin;
     delete p.appLockEnabled; delete p.appLockCurrentPin; delete p.telemetryInstallId;
     delete p.proParental; delete p.proHideDead; // changed only via pro:* channels (PIN-protected / cache-aware)
+    delete p.proParentalPinHash; delete p.proParentalPinSalt; // only via pro:parental:pin:set
     if (typeof p.telemetryEndpoint === 'string' && p.telemetryEndpoint.trim()) {
       try { const tu = new URL(p.telemetryEndpoint.trim()); if (!/^https?:$/.test(tu.protocol)) throw 0; p.telemetryEndpoint = tu.toString(); }
       catch (_) { delete p.telemetryEndpoint; }
@@ -1494,7 +1516,7 @@ function registerIpc() {
     try {
       const s2 = await sourceForUse(source);
       const url = xtreamAccountUrl(s2.url, s2.username, s2.password);
-      const { text } = await fetchText(url, source.headers, 64 * 1024, 20000);
+      const { text } = await fetchText(url, source.headers, 64 * 1024, 20000, { guard: guardForUrl(url) });
       const json = JSON.parse(text);
       const info = json && json.user_info ? json.user_info : {};
       const exp = Number(info.exp_date || 0);
@@ -1695,14 +1717,15 @@ function registerIpc() {
   });
   ipcMain.handle('epg:channels', (event, ids) => {
     assertTrustedSender(event);
-    const wanted = new Set((ids || []).map(String));
-    const out = {};
+    const wanted = new Set((Array.isArray(ids) ? ids : []).map(String));
+    const out = Object.create(null);
     const now = Date.now();
     for (const entry of store.settings.epgUrls || []) {
       const cache = readCache('epg-' + entry.id);
       if (!cache || !Array.isArray(cache.programmes)) continue;
       for (const p of cache.programmes) {
         const channel = String(p.channel || '');
+        if (channel === '__proto__' || channel === 'constructor' || channel === 'prototype') continue;
         if (wanted.size && !wanted.has(channel)) continue;
         if (!out[channel]) out[channel] = [];
         if (p.stop && p.stop < now - 3600000) continue;
@@ -2065,7 +2088,14 @@ function registerIpc() {
   ipcMain.handle('app:diagnosticsLog', (event, kind, extra) => {
     assertTrustedSender(event);
     // Local-only: append to app.log. Never sent anywhere, even if telemetry is on.
-    try { logEvent('error', String(kind || 'renderer-error'), extra || {}); return true; }
+    let safeExtra = extra || {};
+    try {
+      const scrubbed = JSON.stringify(safeExtra)
+        .replace(/\/\/[^/@\s]+@/g, '//••••@')
+        .replace(/([?&](?:token|apikey|api_key|key|auth|password)=)[^&"]+/gi, '$1***');
+      safeExtra = JSON.parse(scrubbed);
+    } catch (_) { safeExtra = {}; }
+    try { logEvent('error', String(kind || 'renderer-error'), safeExtra); return true; }
     catch (_) { return false; }
   });
   ipcMain.handle('app:diagnosticsTail', (event, count) => {
@@ -2088,6 +2118,13 @@ function registerIpc() {
     if (res.canceled || !res.filePath) return { canceled: true };
     const settings = JSON.parse(JSON.stringify(store.settings || {}));
     if (settings.appLockPin) settings.appLockPin = '***';
+    // Never export credential/PIN material, even hashed, into a shareable file.
+    for (const k of ['appLockPin', 'appLockHash', 'appLockSalt', 'proParentalPinHash', 'proParentalPinSalt']) delete settings[k];
+    for (const k of ['proxyUrl', 'telemetryEndpoint']) {
+      if (typeof settings[k] === 'string') {
+        settings[k] = settings[k].replace(/\/\/[^/@\s]+@/, '//••••@').replace(/([?&](?:token|apikey|api_key|key|auth)=)[^&]+/i, '$1***');
+      }
+    }
     const payload = {
       exportedAt: new Date().toISOString(),
       app: { version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome, platform: process.platform },
@@ -2160,6 +2197,7 @@ let recordingProc = null;
 let recordingPath = null;
 let recordingTarget = null;
 let recordingLastError = null;
+let recordingStopRequested = false; // distinguishes a user stop from an ffmpeg crash
 
 
 function recordingsDirPath() {
@@ -2180,6 +2218,7 @@ async function stopRecordingInternal() {
   recordingProc = null;
   recordingPath = null;
   recordingTarget = null;
+  recordingStopRequested = true;
   await new Promise((resolve) => {
     let done = false;
     const finish = () => { if (done) return; done = true; resolve(); };
@@ -2194,20 +2233,18 @@ async function startRecordingCore(payload, opts = {}) {
     const url = payload && payload.url;
     if (!url) return { error: 'no url' };
     try { await assertSafeUrl(url, { allowRecordingProtocols: true }); } catch (e) { return { error: e.message || 'invalid url' }; }
-    // F-02: resolve redirects before ffmpeg sees the URL; ffmpeg itself has no
-    // hostname filtering and could otherwise be steered to localhost/metadata.
-    let streamUrl = String(url);
+    // Stability fix: do NOT preflight the stream through our own HTTP/DNS guard.
+    // ffmpeg handles redirects natively; a DNS AggregateError here used to abort
+    // perfectly valid public channels before recording even started.
+    // Only literal dangerous hostnames are blocked — no DNS lookup, no HTTP call.
+    const streamUrl = String(url);
     try {
       const u = new URL(streamUrl);
-      if (/^https?:$/.test(u.protocol)) {
-        const guard = isPrivateOrLocalHostname(u.hostname) ? 'lan' : 'all';
-        const pre = await safeGet(streamUrl, { headers: { 'Range': 'bytes=0-0' }, guard, timeoutMs: 15000 });
-        streamUrl = pre.finalUrl || streamUrl;
-        try { pre.stream.destroy(); } catch (_) {}
-      } else if (isPrivateOrLocalHostname(u.hostname)) {
+      const host = String(u.hostname || '').toLowerCase().replace(/^\[|\]$/, '').replace(/\.$/, '');
+      if (isMetadataHostname(host) || /^0\./.test(host)) {
         return { error: 'local/private recording URL blocked' };
       }
-    } catch (e) { return { error: 'Unsafe recording URL: ' + (e && e.message ? e.message : String(e)) }; }
+    } catch (_) { return { error: 'invalid url' }; }
     const headers = (payload && payload.headers) || {};
     const name = (payload && payload.name) || 'channel';
     const key = (payload && payload.key) || '';
@@ -2260,6 +2297,7 @@ async function startRecordingCore(payload, opts = {}) {
   recordingPath = outPath;
   recordingTarget = target;
   recordingLastError = null;
+  recordingStopRequested = false;
   let stderr = '';
   if (proc.stderr) {
     // ffmpeg is long-running and can emit unbounded progress/log output.
@@ -2277,6 +2315,8 @@ async function startRecordingCore(payload, opts = {}) {
     if (earlyDone) return;
     earlyDone = true;
     clearTimeout(timer);
+    // A deliberate stop is a normal completion: keep the file and report success.
+    if (recordingStopRequested) { resolveEarly(null); return; }
     resolveEarly(typeof reason === 'string' && reason.startsWith('ERR:') ? reason : (typeof reason === 'number' ? reason : 0));
   };
   const timer = setTimeout(() => {
@@ -2360,7 +2400,7 @@ async function fetchBuffer(url, limit, timeoutMs = 120000) {
       // Ask for the raw bytes: refreshEpg() handles .gz explicitly. Without this,
       // safeGet decompresses Content-Encoding:gzip and .gz feeds get gunzipped twice.
       headers: { 'User-Agent': networkUA(), Accept: '*/*', 'Accept-Encoding': 'identity' },
-      signal: ctl.signal, timeoutMs, guard: 'none'
+      signal: ctl.signal, timeoutMs, guard: guardForUrl(String(url))
     });
     if (res.status < 200 || res.status >= 300) { try { res.stream.destroy(); } catch (_) {} throw new Error('HTTP ' + res.status); }
     return await readLimited(res.stream, limit);

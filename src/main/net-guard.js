@@ -79,8 +79,11 @@ function isMetadataHostname(hostname) {
   if (h === 'metadata' || h.startsWith('metadata.')) return true;
   if (/^169\.254\./.test(h)) return true;
   if (/^0\./.test(h)) return true;
+  // IPv4-mapped IPv6 carries a normal IPv4 address — classify by that address.
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(h);
+  if (mapped) return isPrivateIPv4(mapped[1].split('.').map(Number));
   const t = net.isIP(h.split('%')[0]);
-  if (t === 6 && /^(fe80|fec0|::)/i.test(h)) return true;
+  if (t === 6 && /^(fe80|fec0)/i.test(h)) return true;
   return false;
 }
 
@@ -131,10 +134,8 @@ async function assertSafeUrl(rawUrl, opts = {}) {
     if (isPrivateOrLocalHostname(host)) throw new Error('Local/private URL not allowed');
     if (net.isIP(host.replace(/^\[|\]$/g, '')) === 0) {
       const addrs = await dns.promises.lookup(host, { all: true, verbatim: true });
-      if (!Array.isArray(addrs) || addrs.length === 0) throw new Error('Local/private URL not allowed');
-      for (const a of addrs) {
-        if (!a || !a.address || isPrivateOrLocalHostname(a.address)) throw new Error('Local/private URL not allowed');
-      }
+      const good = (Array.isArray(addrs) ? addrs : []).filter((a) => a && a.address && !isPrivateOrLocalHostname(a.address));
+      if (!good.length) throw new Error('Local/private URL not allowed');
     }
   }
   return u;
@@ -143,17 +144,26 @@ async function assertSafeUrl(rawUrl, opts = {}) {
 /** dns.lookup replacement that refuses private/local answers at connect time. */
 function guardedLookup(hostname, options, callback) {
   if (typeof options === 'function') { callback = options; options = {}; }
+  const blocked = () => { const e = new Error('Local/private URL not allowed'); e.code = 'EBLOCKED'; return e; };
   dns.lookup(hostname, Object.assign({}, options, { all: true, verbatim: true }), (err, addrs) => {
-    if (err) return callback(err);
-    const list = Array.isArray(addrs) ? addrs : [{ address: addrs, family: 4 }];
-    const bad = list.find((a) => isPrivateOrLocalHostname(a.address));
-    if (!list.length || bad) {
-      const e = new Error('Local/private URL not allowed');
-      e.code = 'EBLOCKED';
-      return callback(e);
+    if (err) {
+      // DNS may raise AggregateError when one resolver fails even though
+      // another returned a usable address. Retry without `all` instead of
+      // rejecting the whole connection.
+      return dns.lookup(hostname, { verbatim: true }, (err2, addr, family) => {
+        if (err2) return callback(err2);
+        if (!addr || isMetadataHostname(addr) || isPrivateOrLocalHostname(addr)) return callback(blocked());
+        if (options && options.all) return callback(null, [{ address: addr, family }]);
+        return callback(null, addr, family);
+      });
     }
-    if (options && options.all) return callback(null, list);
-    return callback(null, list[0].address, list[0].family);
+    const list = Array.isArray(addrs) ? addrs : [{ address: addrs, family: 4 }];
+    // CDN/DNS often returns a mix of public and private addresses. Pick a
+    // public one instead of rejecting the connection entirely.
+    const good = list.filter((a) => a && a.address && !isPrivateOrLocalHostname(a.address));
+    if (!good.length) return callback(blocked());
+    if (options && options.all) return callback(null, good);
+    return callback(null, good[0].address, good[0].family);
   });
 }
 
@@ -168,15 +178,22 @@ function lanLookup(hostname, options, callback) {
   dns.lookup(hostname, Object.assign({}, options, { all: true, verbatim: true }), (err, addrs) => {
     if (err) return callback(err);
     const list = Array.isArray(addrs) ? addrs : [{ address: addrs, family: 4 }];
-    const bad = list.find((a) => a && isMetadataHostname(a.address));
-    if (!list.length || bad) {
+    const good = list.filter((a) => a && a.address && !isMetadataHostname(a.address));
+    if (!good.length) {
       const e = new Error('Local/private URL not allowed');
       e.code = 'EBLOCKED';
       return callback(e);
     }
-    if (options && options.all) return callback(null, list);
-    return callback(null, list[0].address, list[0].family);
+    if (options && options.all) return callback(null, good);
+    return callback(null, good[0].address, good[0].family);
   });
+}
+
+const SENSITIVE_HEADERS = new Set(['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'www-authenticate', 'x-api-key', 'x-auth-token', 'apikey', 'token']);
+function stripAuthHeaders(h) {
+  const out = {};
+  for (const [k, v] of Object.entries(h || {})) if (!SENSITIVE_HEADERS.has(k.toLowerCase())) out[k] = v;
+  return out;
 }
 
 function decodeStream(res) {
@@ -199,16 +216,19 @@ function safeGet(url, opts = {}) {
   const lanMode = guard === 'lan' || guard === 'none'; // 'none' kept as legacy alias for LAN
   return new Promise((resolve, reject) => {
     let hops = 0;
+    let initialOrigin = null;
     const go = (current) => {
       let u;
       try { u = new URL(current); } catch (e) { return reject(new Error('Invalid URL')); }
       if (!ALLOWED_DEFAULT.includes(u.protocol)) return reject(new Error('URL protocol not allowed'));
       if (guarded && isPrivateOrLocalHostname(u.hostname)) return reject(new Error('Local/private URL not allowed'));
       if (lanMode && isMetadataHostname(u.hostname)) return reject(new Error('Local/private URL not allowed'));
+      if (!initialOrigin) initialOrigin = u.origin;
+      const hopHeaders = u.origin === initialOrigin ? headers : stripAuthHeaders(headers);
       const mod = u.protocol === 'https:' ? https : http;
       const req = mod.request(u, {
         method: 'GET',
-        headers: Object.assign({ 'Accept-Encoding': 'gzip, deflate, br' }, headers),
+        headers: Object.assign({ 'Accept-Encoding': 'gzip, deflate, br' }, hopHeaders),
         lookup: guarded ? guardedLookup : (lanMode ? lanLookup : undefined),
         timeout: timeoutMs,
         signal

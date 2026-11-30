@@ -1,4 +1,4 @@
-# حالة الأمان — GomizPlayer PRO IPTV 2.0.7
+# حالة الأمان — GomizPlayer PRO IPTV 2.0.8
 
 هذه الوثيقة تلخص وسائل الحماية الموجودة في الشيفرة الحالية، لا قائمة تغييرات من إصدار 1.0.x.
 
@@ -17,7 +17,7 @@
 
 الرقابة الأبوية مرشح محلي لواجهة التطبيق وليست حاجزاً أمنياً ضد من يستطيع تعديل ملفات بيانات المستخدم. ولا تعادل حماية حسابات Windows.
 
-## ما اختُبر لإصدار 2.0.7
+## ما اختُبر لإصدار 2.0.8
 
 - اجتازت مجموعات CI الخمس عشرة: SSRF، network guard، hardening، PRO، PRO IPC، media، classification، secrets audit، backup، update guard، manifest signature، EPG stream، classification parity، player engine، multiview overlay.
 - اجتاز `npm audit`: صفر ثغرات معلنة بين 309 تبعيات في تاريخ الفحص.
@@ -26,7 +26,7 @@
 
 ## حدود مهمة
 
-- مفتاح Ed25519 الخاص لا يُحفظ في المستودع. بعد ضبط سر `UPDATE_SIGNING_PRIVATE_KEY` المطابق للمفتاح العام، نجح CI في توقيع manifest 2.0.7 والتحقق منه. نُشر الإصدار وأصوله على [صفحة v2.0.7 العامة](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.7).
+- مفتاح Ed25519 الخاص لا يُحفظ في المستودع. بعد ضبط سر `UPDATE_SIGNING_PRIVATE_KEY` المطابق للمفتاح العام، نجح CI في توقيع manifest 2.0.8 والتحقق منه. نُشر الإصدار وأصوله على [صفحة v2.0.8 العامة](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8).
 - ملف `dist/latest.yml` المحلي غير موقّع ولا ينبغي نشره كتحديث.
 - ملفات Windows غير موقعة Authenticode، وقد يظهر تحذير ناشر غير معروف.
 - لم يُختبر بث MPEG-DASH/DRM حقيقي، ولا تعني الاختبارات المحلية ضماناً ضد مخاطر كل مزوّد أو شبكة.
@@ -34,7 +34,7 @@
 
 ## English
 
-This document describes controls in the current 2.0.7 source, not a fix list from version 1.0.x.
+This document describes controls in the current 2.0.8 source, not a fix list from version 1.0.x.
 
 ### Controls in the current source
 
@@ -51,14 +51,14 @@ This document describes controls in the current 2.0.7 source, not a fix list fro
 
 Parental controls are a local UI filter, not a security barrier against someone who can modify the user's application data. They do not replace Windows account protections.
 
-### Verification for version 2.0.7
+### Verification for version 2.0.8
 - All 15 GitHub Actions regression groups passed: SSRF, network guard, hardening, PRO, PRO IPC, media, classification, secrets audit, backup, update guard, manifest signature, EPG stream, classification parity, player engine, and Multiview overlay.
 - `npm audit` reported 0 known vulnerabilities across 309 dependencies in the recorded scan.
 - Local Playwright UI Smoke and Multiview checks passed.
 - See [`REPORT_TEST_RESULTS_AR.md`](REPORT_TEST_RESULTS_AR.md) for the full current results.
 
 ### Important limits
-- The private Ed25519 key is not stored in the repository. After configuring `UPDATE_SIGNING_PRIVATE_KEY` to match the app's embedded public key, CI signed and verified the 2.0.7 manifest. The release and its assets are publicly available on the [v2.0.7 release page](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.7).
+- The private Ed25519 key is not stored in the repository. After configuring `UPDATE_SIGNING_PRIVATE_KEY` to match the app's embedded public key, CI signed and verified the 2.0.8 manifest. The release and its assets are publicly available on the [v2.0.8 release page](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8).
 - Local `dist/latest.yml` is unsigned and must not be published as an update feed.
 - Windows binaries are not Authenticode-signed; Windows may show an unknown-publisher warning.
 - Real-provider MPEG-DASH/DRM playback was not tested. Local test success does not guarantee safety against every provider or network.

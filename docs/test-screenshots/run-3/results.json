@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-11-30T02:09:59.020Z",
+  "results": [
+    {
+      "name": "home renders",
+      "ok": true,
+      "detail": "Welcome to GomizPlayer IPTV\n\nA fast, private player for the playlists you alread"
+    },
+    {
+      "name": "load real sample channels",
+      "ok": true,
+      "detail": {
+        "sources": 1,
+        "items": 15
+      }
+    },
+    {
+      "name": "home shows real channels",
+      "ok": true,
+      "detail": {
+        "items": 15,
+        "live": 5
+      }
+    },
+    {
+      "name": "open real live channel",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "live": true,
+        "name": "Al Jazeera English"
+      }
+    },
+    {
+      "name": "player drawer + channels",
+      "ok": true,
+      "detail": {
+        "visible": true
+      }
+    },
+    {
+      "name": "player next/prev",
+      "ok": true,
+      "detail": {
+        "before": "b8eeb9efb358abe2e648fef37a836ab2b716fab9",
+        "after": "e1d9f71f6bd1f91c4dced1a23d08c20411ef970a"
+      }
+    },
+    {
+      "name": "close player",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "name": "open real VOD (HLS)",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "live": false,
+        "engine": "hls"
+      }
+    },
+    {
+      "name": "navigate live",
+      "ok": true,
+      "detail": "LOCAL TIME\n03:09:39\nMon, Nov 30, 2026\nWEATHER\n0°C\nWeather un"
+    },
+    {
+      "name": "navigate guide",
+      "ok": true,
+      "detail": "LOCAL TIME\n03:09:40\nMon, Nov 30, 2026\nWEATHER\n0°C\nWeather un"
+    },
+    {
+      "name": "navigate favorites",
+      "ok": true,
+      "detail": "LOCAL TIME\n03:09:40\nMon, Nov 30, 2026\nWEATHER\n0°C\nWeather un"
+    },
+    {
+      "name": "navigate downloads",
+      "ok": true,
+      "detail": "Downloads\n\n0 items\n\nData folder\nNothing here yet\n\nStreams (H"
+    },
+    {
+      "name": "navigate recordings",
+      "ok": true,
+      "detail": "Recordings\n\n17 items\n\nRec-A_2026-11-30T02-09-00-458Z.ts\n512 "
+    },
+    {
+      "name": "multiview overlay",
+      "ok": true,
+      "detail": {
+        "open": true
+      }
+    },
+    {
+      "name": "PRO tools scan button",
+      "ok": true,
+      "detail": "GomizPlayer PRO\n\nTools to keep your channels clean, reliable and safe\n\nLibrary Doctor\n\nTests every l"
+    },
+    {
+      "name": "settings tab general",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nLanguage, theme, appearance and account preferences /"
+    },
+    {
+      "name": "settings tab home",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nHome sections, order and density / أقسام الرئيسية وتر"
+    },
+    {
+      "name": "settings tab player",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nPlayback, network and hardware / التشغيل والشبكة والع"
+    },
+    {
+      "name": "settings tab subtitles",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nSubtitle appearance and timing / مظهر الترجمة وتوقيته"
+    },
+    {
+      "name": "settings tab storage",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nStorage, backups and cleanup / التخزين والنسخ الاحتيا"
+    },
+    {
+      "name": "settings tab system",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nDiagnostics, updates and safety / التشخيص والتحديثات "
+    },
+    {
+      "name": "settings tab about",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nVersion, developer and contact / الإصدار والمطوّر\n\nGe"
+    },
+    {
+      "name": "language toggle",
+      "ok": true,
+      "detail": {
+        "lang": "ar"
+      }
+    },
+    {
+      "name": "search real channels",
+      "ok": true,
+      "detail": {
+        "matches": 2
+      }
+    },
+    {
+      "name": "exercise safe buttons across pages",
+      "ok": true,
+      "detail": {
+        "clicked": 59,
+        "skipped": 17,
+        "sample": [
+          "home:Back",
+          "home:Refresh",
+          "home:Refresh",
+          "home:Refresh",
+          "home:Play",
+          "home:Details",
+          "home:Add to My List",
+          "home:Play",
+          "home:Details",
+          "home:Add to My List",
+          "home:Play",
+          "home:Details",
+          "home:Add to My List",
+          "home:Play",
+          "home:Details",
+          "home:Add to My List",
+          "home:Play",
+          "home:Details",
+          "home:Add to My List",
+          "home:Play"
+        ]
+      }
+    },
+    {
+      "name": "js-errors",
+      "ok": true,
+      "errors": [],
+      "networkErrors": 24
+    }
+  ],
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "appLogTail": "\r\n\r\nDevTools listening on ws://127.0.0.1:9361/devtools/browser/68c683db-579b-4702-a4e3-757557f76e86\r\n"
+}

@@ -1,10 +1,10 @@
-# تقرير الإصلاح والتحقق — GomizPlayer PRO IPTV 2.0.7
+# تقرير الإصلاح والتحقق — GomizPlayer PRO IPTV 2.0.8
 
-**الإصدار:** 2.0.7 · **تاريخ الإصدار الموحّد:** 2026-11-29T19:02:45Z · **الحالة:** هذا هو التقرير الحالي الوحيد. تُؤرشف تقارير الإصدارات السابقة في `docs/archive/reports/` ولا تُترك في الموقع الحالي.
+**الإصدار:** 2.0.8 · **تاريخ الإصدار الموحّد:** 2026-11-30T02:05:08Z · **الحالة:** هذا هو التقرير الحالي الوحيد. تُؤرشف تقارير الإصدارات السابقة في `docs/archive/reports/` ولا تُترك في الموقع الحالي.
 
 ## ملخص
 
-إصدار Windows x64 يوحّد التاريخ والوقت مع كل الإصلاحات الأمنية والوظيفية التي نُفّذت بعد تدقيق 2.0.6.
+إصدار Windows x64 يوحّد التاريخ والوقت، ويصلح سبب ملفات التنزيل الشبح على Windows، ويضيف اختباراً سلوكياً يمنع تراجعه، بعد أربع جولات تحقق جذري بالتطبيق الحقيقي والقنوات العامة.
 
 ### الميزات
 
@@ -29,65 +29,78 @@
 - فصل الرقابة الأبوية عن قفل التطبيق عبر PIN مستقل، وإصلاح تجاوز القفل وتلوث النموذج الأولي واستيراد النسخ الاحتياطي.
 - إصلاح ترميز العربية في الوثائق ومنع تكراره بفحص تلقائي في CI.
 - زر التحديثات يستجيب الآن ويعرض حالة «لا يوجد تحديث» بوضوح بدل البقاء صامتاً في الوضع غير المعبّأ.
+- عاد التنزيل التفاضلي عبر إعادة blockMapUrl إلى latest.yml قبل التوقيع.
+- التسجيل اليدوي: إلغاء الفحص الوقائي الذي سبّب AggregateError، ومنع حذف الملف عند الإيقاف العادي.
+- مراجعة شاملة للكود: إخفاء تجزئة PIN عن الواجهة، تشديد assertTrustedSender، كشف EPG آمن، وإصلاحات استقرار التنزيل/المجدول والواجهة.
+- جولة تحقق ثالثة بالتطبيق الحقيقي والقنوات العامة: 26/26 خطوة و59 زراً آمناً، مع صور في docs/test-screenshots/run-3.
+- مراجعة سورس ثانية: إصلاح nativeToken، شريط الصوت، طابور scan، حفظ صوت Multiview، تركيز النوافذ، تاريخ/وقت القفل، مصادر LAN، وتمويه بيانات الدخول.
+- الجولة الرابعة: تحديد السبب الحقيقي لملفات التنزيل الشبح — الحذف الفوري أثناء قفل ffmpeg على Windows يفشل بخطأ EBUSY ويُبتلع دون إعادة محاولة.
+- أقل تعديل: تأجيل حذف ملفات التنزيل النشط إلى نهاية العملية مع إعادة محاولة محدودة بعد تحرير المقبض، وإبقاء الحذف الفوري للتنزيل غير النشط بدون تراجع.
+- اختبار سلوكي جديد يثبت فشل الكود القديم ونجاح الإصلاح على Windows، مع إبقاء الحذف العادي للتنزيلات غير النشطة.
 
 ## نتائج الاختبار (مصدر واحد: `docs/test-results.json`)
 
 | الاختبار | النتيجة | المدة |
 |---|---|---|
-| test:ssrf | PASS | 495 ms |
-| test:classification | PASS | 422 ms |
-| test:secrets:audit | PASS | 416 ms |
-| test:backup | PASS | 426 ms |
-| test:update-guard | PASS | 418 ms |
-| test:manifest-signature | PASS | 441 ms |
-| test:epg-stream | PASS | 425 ms |
-| test:classification-parity | PASS | 412 ms |
-| test:net-guard | PASS | 458 ms |
-| test:hardening | PASS | 1027 ms |
-| test:pro | PASS | 1669 ms |
-| test:pro-ipc | PASS | 4792 ms |
-| test:media | PASS | 1735 ms |
-| test:player-engine | PASS | 415 ms |
-| test:multiview-overlay | PASS | 410 ms |
-| test:bugfix | PASS | 412 ms |
-| test:secrets | PASS | 592 ms |
-| test:ui | PASS | 21752 ms |
-| smoke | PASS | 17778 ms |
-| test:navigation | PASS | 3961 ms |
-| test:scheduled-recording | PASS | 45333 ms |
-| test:sidebar | PASS | 1490 ms |
-| test:download-progress | PASS | 16452 ms |
-| test:update-button | PASS | 2326 ms |
-| test:pin-rate-limit | PASS | 952 ms |
-| test:pin-visual | PASS | 3622 ms |
-| test:ssrf-lan | PASS | 422 ms |
-| test:ssrf-visual | PASS | 1868 ms |
-| test:recording-integrity | PASS | 417 ms |
-| test:recording-visual | PASS | 9609 ms |
-| test:audio-delay | PASS | 426 ms |
-| test:visual-regression | PASS | 2572 ms |
-| test:release-compliance | PASS | 413 ms |
-| test:resource-limits | PASS | 625 ms |
-| test:privacy-visual | PASS | 1691 ms |
+| test:ssrf | PASS | 459 ms |
+| test:classification | PASS | 435 ms |
+| test:secrets:audit | PASS | 429 ms |
+| test:backup | PASS | 441 ms |
+| test:update-guard | PASS | 436 ms |
+| test:manifest-signature | PASS | 451 ms |
+| test:epg-stream | PASS | 448 ms |
+| test:classification-parity | PASS | 423 ms |
+| test:net-guard | PASS | 472 ms |
+| test:hardening | PASS | 1032 ms |
+| test:pro | PASS | 1693 ms |
+| test:pro-ipc | PASS | 4823 ms |
+| test:media | PASS | 1762 ms |
+| test:player-engine | PASS | 422 ms |
+| test:multiview-overlay | PASS | 420 ms |
+| test:bugfix | PASS | 425 ms |
+| test:secrets | PASS | 608 ms |
+| test:ui | PASS | 21884 ms |
+| smoke | PASS | 17869 ms |
+| test:navigation | PASS | 4064 ms |
+| test:scheduled-recording | PASS | 45361 ms |
+| test:sidebar | PASS | 1557 ms |
+| test:download-progress | PASS | 2960 ms |
+| test:update-button | PASS | 2335 ms |
+| test:pin-rate-limit | PASS | 981 ms |
+| test:pin-visual | PASS | 3715 ms |
+| test:ssrf-lan | PASS | 435 ms |
+| test:ssrf-visual | PASS | 1531 ms |
+| test:recording-integrity | PASS | 437 ms |
+| test:recording-visual | PASS | 9651 ms |
+| test:audio-delay | PASS | 425 ms |
+| test:visual-regression | PASS | 2641 ms |
+| test:release-compliance | PASS | 422 ms |
+| test:resource-limits | PASS | 636 ms |
+| test:privacy-visual | PASS | 1631 ms |
+| test:vod-download-visual | PASS | 2011 ms |
+| test:manual-recording-visual | PASS | 8229 ms |
+| test:full-app-real | PASS | 34710 ms |
+| test:source-assessment-fixes | PASS | 3662 ms |
+| test:download-remove-behavior | PASS | 4026 ms |
 
-**المجموع:** 35/35 ناجح. وقت التوليد: 2026-11-29T18:46:13.846Z.
+**المجموع:** 40/40 ناجح. وقت التوليد: 2026-11-30T02:10:16.505Z.
 
 ## النشر
 
-- سير CI: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/runs/46298186309
-- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.7
-- إصدار واحد فقط متاح على GitHub هو v2.0.7 (Latest). لا توجد إصدارات أخرى.
+- سير CI: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml
+- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8
+- الإصدار المستقر الحالي هو v2.0.8 (Latest)؛ يبقى v2.0.7 متاحاً كإصدار سابق.
 
 ## الارتباط بالمصدر
 
-- نسخة الحزمة: `package.json` = 2.0.7
+- نسخة الحزمة: `package.json` = 2.0.8
 - ملف الإصدار: `release.json`
-- بصمة مجلد `src/`: `a32230258690d1d2b2055e1cecd2f1fb9b94258bfa92f38bf0a8ef7b007d10e6`
+- بصمة مجلد `src/`: `0e17736c9f95a210e01a463851c210e5e2b54db17b3fe0677138e7fe20f2a3e9`
 - حالة الإصدار وبيانات الاختبار: `docs/RELEASE_STATE.json` و`docs/test-results.json`
 
 ## English
 
-Windows x64 release that unifies date and time with all security and functional fixes implemented after the 2.0.6 audit.
+Windows x64 release with a unified date/time, fixing the phantom-download-file cause on Windows with a behavioral regression test, after four radical verification rounds on the real app with public channels.
 
 ### Features
 
@@ -112,5 +125,13 @@ Windows x64 release that unifies date and time with all security and functional 
 - Parental controls separated from the app lock; app-lock bypass and prototype pollution fixed.
 - Arabic encoding repaired with an automatic CI gate.
 - Update check button now reports 'up to date' explicitly instead of staying silent in unpackaged builds.
+- Restored differential updates by injecting blockMapUrl into latest.yml before signing.
+- Manual recording: removed the preflight that caused AggregateError and stopped deleting the file on normal stop.
+- Full source assessment: hidden PIN hashes from renderer, strict trusted-sender path check, prototype-safe EPG map, and download/scheduler/UI stability fixes.
+- Third real-app verification run with public channels: 26/26 steps and 59 safe buttons, screenshots in docs/test-screenshots/run-3.
+- Second source review: fixed nativeToken placement, volume slider debounce, scan busy toast, Multiview volume/focus, modal focus, PIN lockout, LAN sources and URL masking.
+- Fourth round root cause: phantom download files — immediate unlink while ffmpeg holds the file fails with Windows EBUSY and was swallowed without retry.
+- Minimal fix: defer deletion of active downloads until the writer finishes, with bounded retries after handle release; inactive removal stays immediate with no regression.
+- New behavioral test proves the old code fails and the fix passes on Windows, while preserving normal removal of inactive downloads.
 
-All 35 declared tests passed. Previous reports are archived, never left as current.
+All 40 declared tests passed. Previous reports are archived, never left as current.

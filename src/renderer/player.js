@@ -287,10 +287,7 @@ class Player {
     this.muteBtn.addEventListener('click', () => { if (!this.controlsBlocked()) this.toggleMute(); });
     this.volBar.addEventListener('input', () => {
       if (this.controlsBlocked()) return;
-      v.muted = false;
-      v.volume = Number(this.volBar.value) / 100;
-      this.updateVolumeIcon();
-      this.opts.patchSettings && this.opts.patchSettings({ volume: Number(this.volBar.value) });
+      this.setVolume(Number(this.volBar.value) / 100); // debounced persistence
     });
     this.speedSel.addEventListener('change', () => {
       if (this.controlsBlocked()) return;
@@ -398,7 +395,9 @@ class Player {
     v.addEventListener('volumechange', () => this.updateVolumeIcon());
     v.addEventListener('ended', () => this.onEnded());
     v.addEventListener('error', () => {
-      if (!this.hls && !this.mpegts && this.item) this.showError((v.error && v.error.message) || '');
+      // Ignore error events emitted by video.load() during failover teardown.
+      if (this.loadToken !== this.nativeToken) return;
+      if (!this.hls && !this.mpegts && !this.dash && this.item) this.showError((v.error && v.error.message) || '');
     });
 
     this.root.addEventListener('mousemove', () => this.poke());
@@ -566,7 +565,7 @@ class Player {
     this.center.hidden = true;
     this.center.classList.remove('show');
     this.root.classList.remove('idle');
-    this.clearSleepTimer();
+    // H1: the sleep timer must survive channel changes / auto-next.
     this.setLocked(false);
     this.titleEl.textContent = item.name || item.title || '';
     this.updateAvatar(item);
@@ -903,6 +902,7 @@ class Player {
   }
 
   startNative(url) {
+    this.nativeToken = this.loadToken;
     this.video.src = url;
     this.tryPlay();
   }
@@ -1097,7 +1097,11 @@ class Player {
     this.video.muted = false;
     this.volBar.value = String(Math.round(vol * 100));
     this.updateVolumeIcon();
-    this.opts.patchSettings && this.opts.patchSettings({ volume: Math.round(vol * 100) });
+    // M6: debounce persistence; a drag must not fire dozens of IPC writes.
+    clearTimeout(this._volPersist);
+    this._volPersist = setTimeout(() => {
+      this.opts.patchSettings && this.opts.patchSettings({ volume: Math.round(vol * 100) });
+    }, 300);
   }
 
   toggleMute() {

@@ -681,6 +681,8 @@ function cardNode(item, playlist, opts = {}) {
 
   card.addEventListener('click', open);
   card.addEventListener('keydown', (e) => {
+    // M1: do not steal Enter/Space from nested buttons (favourite, overlay).
+    if (e.target !== card && e.target.closest && e.target.closest('button')) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       open();
@@ -978,8 +980,11 @@ function widgetRefreshButton() {
 /** Hide Xtream credentials from any URL shown in the UI. */
 function safeDisplayUrl(url) {
   try {
-    const s = String(url || '');
-    return s.replace(/([?&](?:username|user|password|pass|token|apikey)=)[^&#\s]+/gi, '$1••••');
+    let s = String(url || '');
+    s = s.replace(/\/\/[^/@\s]+@/, '//••••@'); // user:pass@host
+    s = s.replace(/([?&](?:username|user|password|pass|token|apikey|api_key|auth|key|sid|session)=)[^&#\s]+/gi, '$1••••');
+    s = s.replace(/(\/(?:live|movie|series)\/)[^/?#\s]+\/[^/?#\s]+(?=\/|$)/gi, '$1••••/••••');
+    return s;
   } catch (_) { return String(url || ''); }
 }
 
@@ -1902,7 +1907,7 @@ function renderSources() {
       row.appendChild(ico);
       const main = el('div', 'list-main');
       main.appendChild(el('div', 'list-title', entry.name || safeDisplayUrl(entry.url)));
-      main.appendChild(el('div', 'list-sub', entry.url));
+      main.appendChild(el('div', 'list-sub', safeDisplayUrl(entry.url)));
       row.appendChild(main);
       const actions = el('div', 'list-actions');
       actions.appendChild(makeButton('', {
@@ -2887,7 +2892,7 @@ function settingsSubtitles(panel) {
 
   const sub = { ...(state.settings.subtitle || {}) };
   const preview = el('div');
-  preview.style.cssText = 'position:relative;height:150px;border-radius:14px;overflow:hidden;margin-bottom:18px;border:1px solid var(--line);background:linear-gradient(140deg,#101623,#090c12);display:flex;align-items:flex-end;justify-content:center;padding-bottom:' + (sub.bottom || 8) + '%';
+  preview.style.cssText = 'position:relative;height:150px;border-radius:14px;overflow:hidden;margin-bottom:18px;border:1px solid var(--line);background:linear-gradient(140deg,#101623,#090c12);display:flex;align-items:flex-end;justify-content:center;padding-bottom:' + (sub.bottom === 0 ? 0 : (Number(sub.bottom) || 8)) + '%';
   const sample = el('div');
   sample.textContent = I18N.lang === 'ar' ? 'مرحبًا بك في GomizPlayer IPTV' : 'Welcome to GomizPlayer IPTV';
   sample.style.cssText = 'padding:4px 10px;border-radius:5px;font-weight:600;transition:all .2s ease';
@@ -2899,7 +2904,7 @@ function settingsSubtitles(panel) {
     sample.style.color = sub.color || '#fff';
     sample.style.background = hexToRgba(sub.bgColor || '#000000', Number(sub.bgOpacity ?? 0.55));
     sample.style.fontWeight = sub.bold ? '800' : '600';
-    preview.style.paddingBottom = (Number(sub.bottom) || 8) + '%';
+    preview.style.paddingBottom = (sub.bottom === 0 ? 0 : (Number(sub.bottom) || 8)) + '%';
   };
   applyPreview();
 
@@ -2912,7 +2917,7 @@ function settingsSubtitles(panel) {
 
   panel.appendChild(rangeField(t('size'), 60, 200, Number(sub.size) || 100, 1, (v) => saveSub({ size: v })));
   panel.appendChild(rangeField(t('opacity'), 0, 100, Math.round((sub.bgOpacity ?? 0.55) * 100), 1, (v) => saveSub({ bgOpacity: v / 100 })));
-  panel.appendChild(rangeField(t('bottom_offset'), 2, 35, Number(sub.bottom) || 8, 1, (v) => saveSub({ bottom: v })));
+  panel.appendChild(rangeField(t('bottom_offset'), 0, 35, sub.bottom === 0 ? 0 : (Number(sub.bottom) || 8), 1, (v) => saveSub({ bottom: v })));
   panel.appendChild(rangeField(t('delay'), -10, 10, Number(sub.delay) || 0, 0.25, (v) => {
     saveSub({ delay: v });
     if (player) player.renderer.setDelay(v);
@@ -2958,7 +2963,7 @@ async function settingsEpg(panel) {
       const row = el('div', 'list-row');
       const main = el('div', 'list-main');
       main.appendChild(el('div', 'list-title', entry.name || safeDisplayUrl(entry.url)));
-      main.appendChild(el('div', 'list-sub', entry.url));
+      main.appendChild(el('div', 'list-sub', safeDisplayUrl(entry.url)));
       row.appendChild(main);
       const actions = el('div', 'list-actions');
       actions.appendChild(makeButton(t('refresh'), { cls: 'btn btn-ghost btn-sm', icon: 'refresh', onClick: async () => {
@@ -3763,20 +3768,27 @@ function rangeField(label, min, max, value, step, onInput) {
 
 /* ===================== Modal plumbing ===================== */
 
+let modalReturnFocus = null;
+let modalFocusTimer = null;
 function openModal(content, opts = {}) {
+  if (modalRoot.hidden) modalReturnFocus = document.activeElement;
   modalBody.innerHTML = '';
   modalBody.appendChild(content);
   modalRoot.hidden = false;
   const modal = modalRoot.querySelector('.modal');
   modal.classList.toggle('wide', !!opts.wide);
+  if (modal) modal.setAttribute('aria-modal', 'true');
   hydrateIcons(modalBody);
   const focusable = modalBody.querySelector('input, select, textarea, button');
-  if (focusable) setTimeout(() => focusable.focus(), 50);
+  if (focusable) modalFocusTimer = setTimeout(() => focusable.focus(), 50);
 }
 
 function closeModal() {
+  clearTimeout(modalFocusTimer); modalFocusTimer = null;
   modalRoot.hidden = true;
   modalBody.innerHTML = '';
+  if (modalReturnFocus && modalReturnFocus.isConnected) { try { modalReturnFocus.focus({ preventScroll: true }); } catch (_) {} }
+  modalReturnFocus = null;
   if (confirmResolve) {
     const resolve = confirmResolve;
     confirmResolve = null;

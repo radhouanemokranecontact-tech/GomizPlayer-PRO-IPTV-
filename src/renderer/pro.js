@@ -120,7 +120,9 @@ function render(view, c) {
   doc.appendChild(r1); doc.appendChild(bar); doc.appendChild(stat);
   scanBtn.addEventListener('click', async () => {
     const r = await api.health.scan({ sourceId: srcId });
+    if (!alive()) return;
     if (r && r.error === 'busy') return toast(tr('scan_busy'), 'err');
+    if (!r || typeof r.total !== 'number') return toast(tr('scan_empty'), 'err');
     if (r && r.error) return toast(tr('scan_empty'), 'err');
     barFill.style.width = '0'; bar.style.display = 'block'; scanBtn.disabled = true; cancelBtn.hidden = false;
     stat.textContent = tr('scanning') + ' 0 / ' + r.total;
@@ -137,7 +139,7 @@ function render(view, c) {
   /* ---------- backups / failover ---------- */
   const bk = card(tr('backups'), tr('backups_hint'));
   const dl = el('div', 'list-sub'); bk.appendChild(dl);
-  api.dupes().then((d) => { if (alive()) dl.textContent = tr('dupes_found') + ': ' + d.clusters + '  ·  ' + tr('redundant') + ': ' + d.redundant; });
+  api.dupes().then((d) => { if (alive() && d) dl.textContent = tr('dupes_found') + ': ' + d.clusters + '  ·  ' + tr('redundant') + ': ' + d.redundant; }).catch(() => {});
   bk.appendChild(toggleRow(tr('auto_failover'), '', !(state.settings && state.settings.proAutoFailover === false), async (on) => { state.settings = await window.api.settings.patch({ proAutoFailover: on }); if (c.onSettings) c.onSettings(); }));
   view.appendChild(bk);
 
@@ -208,17 +210,23 @@ function render(view, c) {
     const pinNote = el('p', 'list-sub', tr('pin_note')); pbox.appendChild(pinNote);
     const pinRow = row();
     const newPin = input('password', tr('pin_new')); newPin.autocomplete = 'off'; newPin.style.maxWidth = '160px';
+    const lockUI = (ms) => {
+      if (!ms || ms <= 0) return;
+      [newPin, curPin].forEach((f) => { f.disabled = true; });
+      toast(tr('pin_locked') + ' (' + Math.ceil(ms / 1000) + 's)', 'err');
+      setTimeout(() => { [newPin, curPin].forEach((f) => { f.disabled = false; }); }, ms + 100);
+    };
     pinRow.appendChild(newPin);
     pinRow.appendChild(makeButton(hasPin ? tr('change_pin') : tr('set_pin'), { cls: 'btn btn-ghost', onClick: async () => {
       const res = await api.parental.setPin({ pin: newPin.value, currentPin: curPin.value });
       newPin.value = ''; curPin.value = '';
-      if (!res || !res.ok) return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : tr('error'), 'err');
+      if (!res || !res.ok) { if (res && res.locked) lockUI(res.retryAfterMs); return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : tr('error'), 'err'); }
       toast(tr('pin_saved'), 'ok');
       if (alive()) { pbox.innerHTML = ''; c.render(); }
     } }));
     if (hasPin) pinRow.appendChild(makeButton(tr('clear_pin'), { cls: 'btn btn-ghost', onClick: async () => {
       const res = await api.parental.setPin({ pin: '', currentPin: curPin.value });
-      if (!res || !res.ok) return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : tr('error'), 'err');
+      if (!res || !res.ok) { if (res && res.locked) lockUI(res.retryAfterMs); return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : tr('error'), 'err'); }
       toast(tr('pin_cleared'), 'ok');
       if (alive()) { pbox.innerHTML = ''; c.render(); }
     } }));
@@ -230,13 +238,14 @@ function render(view, c) {
       const res = await api.parental.set({ enabled, useDefaults: useDef, keywords: csv(kw.value), lockedGroups: csv(gr.value), pin: curPin.value });
       curPin.value = '';
       if (!res || !res.ok) {
+        if (res && res.locked) lockUI(res.retryAfterMs);
         return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : res && res.error === 'pin-required' ? tr('pin_required') : tr('error'), 'err');
       }
       toast(tr('saved'), 'ok'); if (c.reloadLibrary) await c.reloadLibrary();
       if (alive()) { pbox.innerHTML = ''; c.render(); }
     } }));
     pbox.appendChild(rr);
-  });
+  }).catch(() => { if (alive()) toast(tr('error'), 'err'); });
 
   /* ---------- export ---------- */
   const ex = card(tr('export'), tr('export_hint'));

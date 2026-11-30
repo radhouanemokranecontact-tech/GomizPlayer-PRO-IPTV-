@@ -44,7 +44,7 @@ class Scheduler {
     this.onError = onError || (() => {});
     this.now = now || (() => Date.now());
     this.tickMs = tickMs || 15000;
-    this.timer = null; this.busy = false; this.activeId = null;
+    this.timer = null; this.busy = false; this.activeId = null; this.generation = 0;
   }
 
   list() { return (this.load() || []).slice().sort((a, b) => a.startAt - b.startAt); }
@@ -72,6 +72,8 @@ class Scheduler {
     let nearest = Infinity;
     for (const e of (this.load() || [])) {
       if (!['scheduled', 'recording', 'queued'].includes(e.state)) continue;
+      // A queued entry cannot start while another recording owns the slot.
+      if (this.activeId && e.state === 'queued') continue;
       if ((e.state === 'scheduled' || e.state === 'queued') && e.startAt <= now) return 250;
       for (const t of [e.startAt, e.endAt]) {
         const d = t - now;
@@ -87,6 +89,8 @@ class Scheduler {
   async tick() {
     if (this.busy) return;
     this.busy = true;
+    const gen = this.generation || 0;
+    const alive = () => this.generation === gen;
     try {
       const all = this.load() || []; let changed = false; const now = this.now();
       for (const e of all) {
@@ -95,6 +99,7 @@ class Scheduler {
           if (now < e.endAt && this.activeId === e.id && !active) {
             e.state = 'failed'; e.error = 'stopped-early'; e.actualEndAt = now; this.activeId = null; changed = true;
           } else if (now >= e.endAt) {
+            if (!alive()) break;
             let stopped = true;
             try { await this.stopFn(e); } catch (err) { stopped = false; e.error = 'stop-failed: ' + (err && err.message || err); }
             e.actualEndAt = now;
@@ -116,6 +121,7 @@ class Scheduler {
               if (e.state !== 'queued') { e.state = 'queued'; e.error = ''; changed = true; }
               continue;
             }
+            if (!alive()) break;
             let r; try { r = await this.startFn(e); } catch (err) { r = { error: String(err && err.message || err) }; }
             if (r && r.ok) {
               e.state = 'recording'; e.file = r.path || ''; e.actualStartAt = this.now(); e.error = ''; this.activeId = e.id;
@@ -130,6 +136,7 @@ class Scheduler {
       const finished = all.filter((x) => x.state === 'done' || x.state === 'failed' || x.state === 'missed');
       let out = all;
       if (finished.length > 50) { const drop = new Set(finished.sort((a, b) => a.endAt - b.endAt).slice(0, finished.length - 50).map((x) => x.id)); out = all.filter((x) => !drop.has(x.id)); changed = true; }
+      if (!alive()) return;
       if (changed) {
         this.save(out);
         if (this.onStateChange) { try { this.onStateChange(out); } catch (_) {} }
@@ -142,9 +149,12 @@ class Scheduler {
 
   start() {
     if (this.timer) return;
+    const gen = (this.generation || 0) + 1;
+    this.generation = gen;
     const run = async () => {
       await this.tick();
-      if (!this.timer) return;
+      // A wake()/stop() during tick() may have replaced the timer chain.
+      if (this.generation !== gen || !this.timer) return;
       this.timer = setTimeout(run, this.nextTickDelay());
       if (this.timer.unref) this.timer.unref();
     };
@@ -153,9 +163,14 @@ class Scheduler {
   }
 
   /** Re-evaluate the timer immediately after a schedule changes. */
-  wake() { if (this.timer) clearTimeout(this.timer); this.timer = null; this.start(); }
+  wake() {
+    this.generation = (this.generation || 0) + 1; // invalidates an in-flight run
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.start();
+  }
 
-  stop() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
+  stop() { this.generation = (this.generation || 0) + 1; if (this.timer) clearTimeout(this.timer); this.timer = null; }
 
   /** After a restart no recording can still be running: demote stale entries,
    *  and only mark them done when the output file is actually usable. */

@@ -1,6 +1,6 @@
 # سياسة الخصوصية — GomizPlayer IPTV
 
-آخر تحديث: 2026-11-29
+آخر تحديث: 2026-11-30
 
 يوضح هذا المستند كيفية تعامل GomizPlayer IPTV مع البيانات عند استخدام الميزات الاختيارية للتشخيص/القياس.
 
@@ -47,9 +47,9 @@
 
 # Privacy Policy — English
 
-**Last reviewed:** 2026-11-29
+**Last reviewed:** 2026-11-30
 
-This policy describes optional diagnostics/analytics and network requests in GomizPlayer PRO IPTV 2.0.7.
+This policy describes optional diagnostics/analytics and network requests in GomizPlayer PRO IPTV 2.0.8.
 
 ## 1. Data that may be sent
 

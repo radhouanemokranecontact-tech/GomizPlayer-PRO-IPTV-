@@ -17,6 +17,9 @@ t('local vs CI signed manifest is documented', /غير موقّع|unsigned/.test
 t('Windows Authenticode limitation is documented', /Authenticode/.test(report));
 t('weekly dependency audit workflow exists', fs.existsSync(path.join(root, '.github/workflows/dependency-audit.yml')));
 t('resource limit test exists', fs.existsSync(path.join(root, 'tools/test-resource-limits.js')));
+t('release workflow restores blockMapUrl for differential updates', /blockMapUrl/.test(read('.github/workflows/release-draft.yml')));
+const mv = read('src/main/manifest-verify.js');
+t('manifest signature covers blockMapUrl', /blockMapUrl/.test(mv));
 
 console.log(failed ? 'RELEASE_COMPLIANCE_TESTS FAILED (' + failed + ')' : 'RELEASE_COMPLIANCE_TESTS PASSED');
 process.exitCode = failed ? 1 : 0;

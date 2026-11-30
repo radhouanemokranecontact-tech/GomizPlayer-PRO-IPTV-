@@ -59,7 +59,7 @@ const CSS = `
 .mv-item:hover{background:#18233a}.mv-item small{opacity:.6;margin-inline-start:auto}
 `;
 
-let root = null, ctxRef = null, slots = [], tiles = [], layout = DEFAULT_LAYOUT, activeIdx = 0, volume = 0.8, keyHandler = null;
+let root = null, ctxRef = null, slots = [], tiles = [], layout = DEFAULT_LAYOUT, activeIdx = 0, volume = 0.8, keyHandler = null, returnFocus = null, pickerDismiss = null;
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function ensureCss() { if (document.getElementById('mv-css')) return; const s = document.createElement('style'); s.id = 'mv-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -178,7 +178,7 @@ function setActive(i) { activeIdx = i; tiles.forEach((t) => t.sync()); }
 function persist() {
   if (!ctxRef || !ctxRef.patchSettings) return;
   const keys = Array.from({ length: 6 }, (_, i) => (slots[i] ? (slots[i].key || '') : ''));
-  try { ctxRef.patchSettings({ proMultiview: { layout, keys } }); } catch (_) {}
+  try { ctxRef.patchSettings({ proMultiview: { layout, keys, volume } }); } catch (_) {}
 }
 
 function buildGrid(grid) {
@@ -196,6 +196,9 @@ function buildGrid(grid) {
 function openPicker(index) {
   const items = liveItems();
   const box = el('div', 'mv-picker'); const inp = el('input'); inp.placeholder = tr('search'); inp.type = 'search';
+  const pickerFocus = document.activeElement;
+  const dismiss = () => { box.remove(); pickerDismiss = null; if (pickerFocus && pickerFocus.isConnected) { try { pickerFocus.focus({ preventScroll: true }); } catch (_) {} } };
+  pickerDismiss = dismiss;
   const title = el('h3', null, tr('pick')); const list = el('div', 'mv-list'); const cancel = el('button', 'mv-btn', tr('close'));
   const draw = () => {
     const q = inp.value.trim().toLowerCase(); list.textContent = '';
@@ -203,25 +206,27 @@ function openPicker(index) {
     if (!shown.length) list.appendChild(el('div', 'mv-hint', items.length ? tr('none') : tr('no_live')));
     shown.forEach((it) => {
       const b = el('button', 'mv-item'); b.appendChild(el('span', null, it.name || '')); b.appendChild(el('small', null, it.group || ''));
-      b.addEventListener('click', () => { box.remove(); tiles[index].load(it); setActive(index); persist(); });
+      b.addEventListener('click', () => { dismiss(); tiles[index].load(it); setActive(index); persist(); });
       list.appendChild(b);
     });
   };
-  inp.addEventListener('input', draw); cancel.addEventListener('click', () => box.remove());
+  inp.addEventListener('input', draw); cancel.addEventListener('click', dismiss);
   box.append(title, inp, list, cancel); root.appendChild(box); draw(); inp.focus();
 }
 
 function open(ctx) {
   if (root) return;
+  returnFocus = document.activeElement;
   ctxRef = ctx; ensureCss(); slots = [];
   const saved = (ctx.settings && ctx.settings() && ctx.settings().proMultiview) || {};
   layout = LAYOUTS[saved.layout] ? saved.layout : DEFAULT_LAYOUT; activeIdx = 0;
+  volume = Math.min(1, Math.max(0, Number(saved.volume ?? 0.8)));
   root = el('div', 'mv-root'); root.dir = lang() === 'ar' ? 'rtl' : 'ltr'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', tr('title'));
   const bar = el('div', 'mv-bar'); bar.appendChild(el('h3', null, tr('title')));
   const layoutBtns = {};
   Object.keys(LAYOUTS).forEach((k) => { const b = el('button', 'mv-btn', k); b.dataset.layout = k; b.addEventListener('click', () => { layout = k; Object.values(layoutBtns).forEach((x) => x.classList.toggle('on', x.dataset.layout === layout)); buildGrid(grid); warn.hidden = LAYOUTS[layout].n < 6; persist(); }); layoutBtns[k] = b; bar.appendChild(b); });
   const muteAll = el('button', 'mv-btn', tr('mute_all')); muteAll.addEventListener('click', () => { activeIdx = -1; tiles.forEach((t) => t.sync()); });
-  const vol = el('input'); vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.value = String(Math.round(volume * 100)); vol.title = tr('volume'); vol.addEventListener('input', () => { volume = Number(vol.value) / 100; tiles.forEach((t) => { t.video.volume = volume; }); });
+  const vol = el('input'); vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.value = String(Math.round(volume * 100)); vol.title = tr('volume'); vol.addEventListener('input', () => { volume = Number(vol.value) / 100; tiles.forEach((t) => { t.video.volume = volume; }); persist(); });
   const warn = el('span', 'mv-hint', tr('heavy')); warn.hidden = LAYOUTS[layout].n < 6;
   const hint = el('span', 'mv-hint', tr('hint')); const spacer = el('span', 'mv-spacer'); const closeBtn = el('button', 'mv-btn', tr('close')); closeBtn.addEventListener('click', close);
   bar.append(muteAll, vol, warn, spacer, hint, closeBtn);
@@ -232,16 +237,20 @@ function open(ctx) {
   (Array.isArray(saved.keys) ? saved.keys : []).slice(0, 6).forEach((k, i) => { slots[i] = byKey.get(k) || null; });
   buildGrid(grid);
   setActive(0);
-  keyHandler = (e) => { if (e.key === 'Escape') { if (root && root.querySelector('.mv-picker')) { root.querySelector('.mv-picker').remove(); } else if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); } else { close(); } e.stopPropagation(); e.preventDefault(); } };
+  try { closeBtn.focus({ preventScroll: true }); } catch (_) {}
+  keyHandler = (e) => { if (e.key === 'Escape') { if (pickerDismiss) { pickerDismiss(); } else if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); } else { close(); } e.stopPropagation(); e.preventDefault(); } };
   window.addEventListener('keydown', keyHandler, true);
 }
 
 function close() {
   if (!root) return;
+  pickerDismiss = null;
   tiles.forEach((t) => t.teardown()); tiles = [];
   window.removeEventListener('keydown', keyHandler, true); keyHandler = null;
   if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (_) {} }
   root.remove(); root = null; slots = [];
+  if (returnFocus && returnFocus.isConnected) { try { returnFocus.focus({ preventScroll: true }); } catch (_) {} }
+  returnFocus = null;
   const cb = ctxRef && ctxRef.onClose; ctxRef = null; if (cb) { try { cb(); } catch (_) {} }
 }
 

@@ -27,7 +27,12 @@ class UpdateGuard {
   }
 
   _save() {
-    try { fs.writeFileSync(this.stateFile, JSON.stringify(this.state, null, 2), 'utf8'); } catch (_) {}
+    // Atomic tmp+rename so a crash cannot leave truncated rollback state.
+    try {
+      const tmp = this.stateFile + '.tmp';
+      fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), 'utf8');
+      fs.renameSync(tmp, this.stateFile);
+    } catch (_) {}
   }
 
   /** Track app version changes. Called on every startup. */
@@ -71,7 +76,9 @@ class UpdateGuard {
         '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) +
     '-v' + String(this.appVersion || 'unknown').replace(/[^0-9a-zA-Z.-]/g, '') + '.json';
       const target = path.join(this.dir, name);
-      fs.copyFileSync(storeFile, target);
+      const tmp = target + '.tmp';
+      fs.copyFileSync(storeFile, tmp);
+      fs.renameSync(tmp, target);
       this.state.preUpdateBackup = target;
       this._save();
       return target;

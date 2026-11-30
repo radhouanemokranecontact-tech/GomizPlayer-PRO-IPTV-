@@ -26,6 +26,7 @@ class Downloads {
     this.legacyDir = path.join(store.dir, 'downloads');
     this.file = path.join(store.dir, 'downloads.json');
     this.active = new Map();
+    this.pendingRemoval = new Set();
     this.queue = [];
     this.timer = null;
     this._saveTimer = null;
@@ -97,6 +98,35 @@ class Downloads {
     return preferred;
   }
 
+  /** Every file that may belong to a record (deduplicated). */
+  _removalPaths(rec) {
+    const out = new Set();
+    const add = (p) => { if (p) out.add(p); };
+    add(this.fileFor(rec)); add(this.partFor(rec));
+    if (rec.dir) {
+      add(path.join(rec.dir, rec.id + '.mp4'));
+      add(path.join(rec.dir, rec.id + '.video'));
+      add(path.join(rec.dir, rec.id + '.part'));
+    }
+    return [...out];
+  }
+
+  /**
+   * Windows refuses to unlink a file while a writer (ffmpeg / WriteStream)
+   * still holds it (EBUSY). Defer deletion until the operation's finally,
+   * then retry briefly because the OS may release the handle just after exit.
+   */
+  async _flushRemoval(rec) {
+    if (!this.pendingRemoval.has(rec.id)) return;
+    const paths = this._removalPaths(rec);
+    for (let i = 0; i < 20; i += 1) {
+      for (const p of paths) { try { fs.unlinkSync(p); } catch (_) {} }
+      if (!paths.some((p) => fs.existsSync(p))) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    this.pendingRemoval.delete(rec.id);
+  }
+
   async add({ title, url, headers, logo, group, stream }) {
     const existing = this.list().find((d) => d.url === url && d.state !== 'Failed');
     if (existing) return existing;
@@ -148,17 +178,17 @@ class Downloads {
   }
 
   remove(id) {
+    const active = this.active.has(id);
     const ctl = this.active.get(id);
     if (ctl) ctl.abort();
     const rec = this.list().find((d) => d.id === id);
     if (rec) {
-      try { fs.unlinkSync(this.fileFor(rec)); } catch (_) {}
-      try { fs.unlinkSync(this.partFor(rec)); } catch (_) {}
-      // also try explicit recorded dir
-      if (rec.dir) {
-        try { fs.unlinkSync(path.join(rec.dir, rec.id + '.mp4')); } catch (_) {}
-        try { fs.unlinkSync(path.join(rec.dir, rec.id + '.video')); } catch (_) {}
-        try { fs.unlinkSync(path.join(rec.dir, rec.id + '.part')); } catch (_) {}
+      if (active) {
+        // Writer still holds the file: unlinking now fails with EBUSY on
+        // Windows and is never retried. Defer to the operation's finally.
+        this.pendingRemoval.add(id);
+      } else {
+        for (const p of this._removalPaths(rec)) { try { fs.unlinkSync(p); } catch (_) {} }
       }
     }
     this.records = this.list().filter((d) => d.id !== id);
@@ -233,6 +263,7 @@ class Downloads {
     }
     const headers = { ...(rec.headers || {}) };
     if (existing > 0) headers.Range = `bytes=${existing}-`;
+    let capped = false;
 
     try {
       // Public origins: every redirect hop and the connected address must stay public (anti-SSRF).
@@ -256,6 +287,8 @@ class Downloads {
       const body = res.stream;
       body.on('data', (chunk) => {
         rec.received += chunk.length;
+        // F-12: stop a hostile/broken server from filling the disk.
+        if (rec.received > 10 * 1024 * 1024 * 1024) { capped = true; abort.abort(); }
         const now = Date.now();
         if (now - lastSave > 700) {
           lastSave = now;
@@ -286,7 +319,11 @@ class Downloads {
         try { fs.unlinkSync(finalPath); } catch (_) {}
       }
     } catch (err) {
-      if (abort.signal.aborted) {
+      if (capped) {
+        rec.state = 'Failed';
+        rec.error = 'exceeded 10 GB limit';
+        try { fs.unlinkSync(part); } catch (_) {}
+      } else if (abort.signal.aborted) {
         if (rec.state !== 'Paused') rec.state = 'Paused';
       } else {
         rec.state = 'Failed';
@@ -294,6 +331,7 @@ class Downloads {
       }
     } finally {
       this.active.delete(rec.id);
+      await this._flushRemoval(rec);
       this.persist();
       this.pump();
     }
@@ -311,33 +349,18 @@ class Downloads {
     try { fs.mkdirSync(targetDir, { recursive: true }); } catch (_) {}
     const finalPath = path.join(targetDir, rec.id + '.mp4');
     const headers = rec.headers || {};
-    // Claim the record before the first await: pump() must not pick it again
-    // while the preflight request is in flight.
-    const cleanHeader = (x) => String(x == null ? '' : x).replace(/[\r\n\0]+/g, ' ').trim();
-    const preHeaders = {};
-    for (const [k, v] of Object.entries(headers || {})) {
-      const name = cleanHeader(k).replace(/[^\w-]/g, '');
-      const value = cleanHeader(v);
-      if (name && value) preHeaders[name] = value;
-    }
+    // Stability fix: let ffmpeg handle redirects. The old preflight caused
+    // DNS AggregateError failures on valid public channels. Keep only a
+    // literal-hostname check (no DNS, no HTTP request).
     const preCtl = new AbortController();
     rec.state = 'Downloading';
     rec.error = '';
     this.active.set(rec.id, { abort: () => preCtl.abort() });
-    // F-02: validate the URL and follow all redirects ourselves before handing
-    // the final address to ffmpeg, which has no hostname filtering of its own.
-    let sourceUrl = String(rec.url);
+    const sourceUrl = String(rec.url);
     try {
       const u = new URL(sourceUrl);
-      if (/^https?:$/.test(u.protocol)) {
-        const guard = isPrivateOrLocalHostname(u.hostname) ? 'lan' : 'all';
-        const pre = await safeGet(sourceUrl, {
-          headers: Object.assign({ 'Range': 'bytes=0-0' }, preHeaders),
-          signal: preCtl.signal, guard, timeoutMs: 15000
-        });
-        sourceUrl = pre.finalUrl || sourceUrl;
-        try { pre.stream.destroy(); } catch (_) {}
-      } else if (isPrivateOrLocalHostname(u.hostname)) {
+      const host = String(u.hostname || '').toLowerCase().replace(/^\[|\]$/, '').replace(/\.$/, '');
+      if (/^0\./.test(host) || /^169\.254\./.test(host) || host === 'metadata' || host.startsWith('metadata.')) {
         throw new Error('local/private stream URL blocked');
       }
     } catch (err) {
@@ -364,7 +387,8 @@ class Downloads {
       : scheme === 'udp' ? 'udp,rtp'
       : 'http,https,tcp,tls,crypto';
     args.push('-protocol_whitelist', wl, '-rw_timeout', '30000000');
-    args.push('-i', sourceUrl, '-c', 'copy', '-bsf:a', 'aac_adtstoasc', '-movflags', '+faststart', finalPath);
+    // Output-side size cap: must appear after -i (ffmpeg option scoping).
+    args.push('-i', sourceUrl, '-fs', String(10 * 1024 * 1024 * 1024), '-c', 'copy', '-bsf:a', 'aac_adtstoasc', '-movflags', '+faststart', finalPath);
 
     rec.state = 'Downloading';
     rec.error = '';
@@ -376,6 +400,7 @@ class Downloads {
     try {
       proc = spawn(ffmpegPath, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     } catch (err) {
+      this.active.delete(rec.id); // never leave a phantom slot after a failed spawn
       rec.state = 'Failed';
       rec.error = err && err.message ? err.message : 'ffmpeg start failed';
       this.persist();
@@ -434,8 +459,16 @@ class Downloads {
     const timer = setInterval(tick, 1500);
 
     await new Promise((resolve) => {
-      proc.on('error', (err) => { rec.error = err && err.message ? err.message : 'ffmpeg error'; resolve(); });
+      let settled = false;
+      proc.on('error', (err) => {
+        if (settled) return;
+        settled = true; aborted = true;
+        rec.state = 'Failed'; rec.error = err && err.message ? err.message : 'ffmpeg error';
+        resolve();
+      });
       proc.on('exit', (code, signal) => {
+        if (settled) return;
+        settled = true;
         if (signal === 'SIGKILL' || rec.state === 'Paused') aborted = true;
         if (!aborted && code === 0) {
           let ok = false;
@@ -472,6 +505,7 @@ class Downloads {
 
     clearInterval(timer);
     this.active.delete(rec.id);
+    await this._flushRemoval(rec);
     this.persist();
     this.pump();
   }

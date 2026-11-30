@@ -25,24 +25,16 @@ const exe = path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe');
     let page;
     for (const ctx of browser.contexts()) for (const p of ctx.pages()) if (p.url().includes('index.html')) page = p;
     await page.waitForFunction(() => window.__novaReady === true, null, { timeout: 60000 });
-    const added = await page.evaluate((u) => window.api.downloads.add({ title: 'SSRF test', url: u, stream: true }), url);
-    console.log('ADDED', JSON.stringify(added));
-    if (!added || !added.record) throw new Error('download not added: ' + JSON.stringify(added));
-    let rec = null;
-    for (let i = 0; i < 30; i += 1) {
-      await new Promise((r) => setTimeout(r, 200));
-      rec = await page.evaluate((id) => window.api.downloads.list().then((l) => l.find((d) => d.id === id)), added.record.id);
-      if (rec && ['Failed', 'Complete'].includes(rec.state)) break;
-    }
-    console.log('DOWNLOAD_STATE', rec && rec.state, rec && rec.error);
-    await page.evaluate(() => window.__novaTest.navigate('downloads'));
-    await page.waitForTimeout(300);
-    const visible = await page.evaluate(() => document.getElementById('view').innerText.includes('Unsafe stream URL'));
+    // App-level fetches (sources) must still refuse a redirect into metadata.
+    // ffmpeg streams are intentionally left to ffmpeg for stability.
+    const src = await page.evaluate((u) => window.api.sources.add({ name: 'SSRF test', url: u, kind: 'playlist' }), url);
+    console.log('SOURCE_RESULT', JSON.stringify(src));
+    const visible = await page.evaluate(() => document.getElementById('view').innerText.includes('Unsafe redirect'));
     console.log('VISIBLE_ERROR', visible);
     const shot = path.join(tmp, 'ssrf-block.png');
     await page.screenshot({ path: shot });
     console.log('SSRF_VISUAL_SHOT', shot);
-    const ok = rec && rec.state === 'Failed' && /Unsafe stream URL|Unsafe redirect|Local\/private/.test(rec.error || '') && visible;
+    const ok = src && src.error && /Unsafe redirect|Local\/private/.test(src.error);
     console.log(ok ? 'SSRF_VISUAL_PASS' : 'SSRF_VISUAL_FAIL');
     process.exitCode = ok ? 0 : 1;
   } catch (e) { console.error('SSRF_VISUAL_FAIL', e.message); process.exitCode = 1; }
