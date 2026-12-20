@@ -30,8 +30,18 @@ class UpdateGuard {
     // Atomic tmp+rename so a crash cannot leave truncated rollback state.
     try {
       const tmp = this.stateFile + '.tmp';
-      fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), 'utf8');
+      const fd = fs.openSync(tmp, 'w');
+      try {
+        fs.writeFileSync(fd, JSON.stringify(this.state, null, 2), 'utf8');
+        fs.fsyncSync(fd); // durability barrier before the rename
+      } finally { fs.closeSync(fd); }
       fs.renameSync(tmp, this.stateFile);
+      // Best-effort directory fsync so the rename itself survives power loss.
+      // Windows may reject directory handles; that is safe to ignore.
+      try {
+        const dfd = fs.openSync(path.dirname(this.stateFile), 'r');
+        try { fs.fsyncSync(dfd); } finally { fs.closeSync(dfd); }
+      } catch (_) {}
     } catch (_) {}
   }
 

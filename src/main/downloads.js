@@ -5,7 +5,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { pipeline } = require('stream/promises');
-const { safeGet, isPrivateOrLocalHostname } = require('./net-guard');
+const { safeGet, isPrivateOrLocalHostname, isMetadataHostname } = require('./net-guard');
+const { createFfmpegProxy } = require('./ffmpeg-proxy');
 let ffmpegPath = null;
 try { ffmpegPath = require('ffmpeg-static'); } catch (_) { ffmpegPath = null; }
 // Resolve to the unpacked location when running inside an asar archive
@@ -353,14 +354,17 @@ class Downloads {
     // DNS AggregateError failures on valid public channels. Keep only a
     // literal-hostname check (no DNS, no HTTP request).
     const preCtl = new AbortController();
+    let preAborted = false;
     rec.state = 'Downloading';
     rec.error = '';
-    this.active.set(rec.id, { abort: () => preCtl.abort() });
+    this.active.set(rec.id, { abort: () => { preAborted = true; preCtl.abort(); } });
     const sourceUrl = String(rec.url);
+    let initialHost = '';
     try {
       const u = new URL(sourceUrl);
       const host = String(u.hostname || '').toLowerCase().replace(/^\[|\]$/, '').replace(/\.$/, '');
-      if (/^0\./.test(host) || /^169\.254\./.test(host) || host === 'metadata' || host.startsWith('metadata.')) {
+      initialHost = host;
+      if (isMetadataHostname(host) || /^0\./.test(host)) {
         throw new Error('local/private stream URL blocked');
       }
     } catch (err) {
@@ -369,6 +373,36 @@ class Downloads {
       rec.error = 'Unsafe stream URL: ' + (err && err.message ? err.message : String(err));
       this.persist();
       this.pump();
+      return;
+    }
+    // Route ffmpeg's HTTP(S) traffic through a validating loopback proxy so
+    // redirect hops cannot reach a private network (no fragile DNS preflight).
+    let proxy = null;
+    let proxyUrl = '';
+    const earlyScheme = (() => { try { return new URL(sourceUrl).protocol.replace(':', ''); } catch (_) { return ''; } })();
+    if (earlyScheme !== 'http' && earlyScheme !== 'https') {
+      this.active.delete(rec.id);
+      rec.state = 'Failed';
+      rec.error = 'Only http/https streams are supported';
+      this.persist(); this.pump();
+      return;
+    }
+    if (earlyScheme === 'http' || earlyScheme === 'https') {
+      proxy = createFfmpegProxy({ initialHost, lan: isPrivateOrLocalHostname(initialHost) });
+      try { proxyUrl = await proxy.listen(); } catch (err) {
+        proxy.close();
+        this.active.delete(rec.id);
+        rec.state = 'Failed';
+        rec.error = 'Could not start validated proxy: ' + (err && err.message ? err.message : String(err));
+        this.persist(); this.pump();
+        return;
+      }
+    }
+    if (preAborted) {
+      if (proxy) proxy.close();
+      this.active.delete(rec.id);
+      if (rec.state !== 'Paused') rec.state = 'Paused';
+      this.persist(); this.pump();
       return;
     }
     const args = ['-y', '-nostdin', '-loglevel', 'info', '-progress', 'pipe:1'];
@@ -381,12 +415,9 @@ class Downloads {
       args.push('-headers', hstr);
     }
     // Restrict ffmpeg to network protocols only: a remote playlist must never pull file:, concat:, subfile:, etc.
-    const scheme = (() => { try { return new URL(rec.url).protocol.replace(':', ''); } catch (_) { return 'http'; } })();
-    const wl = /^rtmps?$/.test(scheme) ? 'rtmp,rtmps,tcp,tls,crypto'
-      : /^rtsps?$/.test(scheme) ? 'rtsp,rtsps,rtp,tcp,tls,udp,crypto'
-      : scheme === 'udp' ? 'udp,rtp'
-      : 'http,https,tcp,tls,crypto';
+    const wl = 'http,https,tcp,tls,crypto';
     args.push('-protocol_whitelist', wl, '-rw_timeout', '30000000');
+    if (proxyUrl) args.push('-http_proxy', proxyUrl);
     // Output-side size cap: must appear after -i (ffmpeg option scoping).
     args.push('-i', sourceUrl, '-fs', String(10 * 1024 * 1024 * 1024), '-c', 'copy', '-bsf:a', 'aac_adtstoasc', '-movflags', '+faststart', finalPath);
 
@@ -400,6 +431,7 @@ class Downloads {
     try {
       proc = spawn(ffmpegPath, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     } catch (err) {
+      if (proxy) proxy.close();
       this.active.delete(rec.id); // never leave a phantom slot after a failed spawn
       rec.state = 'Failed';
       rec.error = err && err.message ? err.message : 'ffmpeg start failed';
@@ -408,7 +440,7 @@ class Downloads {
       return;
     }
 
-    this.active.set(rec.id, { abort: () => { preCtl.abort(); try { proc.kill('SIGKILL'); } catch (_) {} } });
+    this.active.set(rec.id, { abort: () => { preCtl.abort(); try { proc.kill('SIGKILL'); } catch (_) {} if (proxy) proxy.close(); } });
     let aborted = false;
     let lastSave = 0;
     let stderrTail = '';
@@ -504,6 +536,7 @@ class Downloads {
     });
 
     clearInterval(timer);
+    if (proxy) proxy.close();
     this.active.delete(rec.id);
     await this._flushRemoval(rec);
     this.persist();

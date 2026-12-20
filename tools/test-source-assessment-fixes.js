@@ -62,6 +62,23 @@ t('subtitle bottom 0 selectable in settings', /rangeField\(t\('bottom_offset'\),
 t('active removal defers unlink until writer closes', /this\.pendingRemoval\.add\(id\)/.test(dl) && /if \(active\)/.test(dl));
 t('deferred removal retries past Windows handle release', /async _flushRemoval\(rec\)/.test(dl) && /for \(let i = 0; i < 20/.test(dl));
 t('both finally blocks flush pending removals', (dl.match(/await this\._flushRemoval\(rec\)/g) || []).length === 2);
+t('new modal settles the previous pending promise', /if \(!modalRoot\.hidden\) closeModal\(\)/.test(app));
+t('scheduler keeps in-flight actions and merges state', /this\.inFlight\.add\(e\.id\)/.test(sch) && /this\.inFlight\.delete\(e\.id\)/.test(sch) && /const merged = \[\.\.\.byId\.values\(\)\]/.test(sch));
+const promptFn = app.slice(app.indexOf('function promptModal'), app.indexOf('async function saveHome'));
+t('prompt resolver assigned after modal opens', promptFn.indexOf('openModalWithActions') >= 0 && promptFn.indexOf('openModalWithActions') < promptFn.indexOf('promptResolve = resolve'));
+t('proxy strips credentials on cross-origin requests', /stripAuthHeaders\(hopHeaders\)/.test(read('src/main/ffmpeg-proxy.js')));
+t('LAN later hops use guarded lookup', /u\.origin === initialOrigin \? lanLookup : guardedLookup/.test(ng));
+t('proxy setup failure fails closed', /Could not start validated proxy/.test(dl) && /Could not start validated proxy/.test(main));
+t('concurrent recording starts are guarded', /recordingStarting/.test(main));
+t('update guard fsyncs the parent directory', /path\.dirname\(this\.stateFile\)/.test(ug));
+t('ffmpeg paths are restricted to HTTP(S)', /const ALLOWED_STREAM = \['http:', 'https:'\]/.test(ng) && /Only http\/https streams are supported/.test(dl) && /Only http\/https streams are supported/.test(main));
+t('scheduler schedules only HTTP(S) URLs', /if \(!\/\^https\?:\\\/\\\//.test(sch));
+t('update guard fsyncs before rename', /fs\.fsyncSync\(fd\)/.test(ug) && /fs\.renameSync\(tmp, this\.stateFile\)/.test(ug));
+t('LAN private redirect allowed only on first hop', /initialHop = false/.test(ng) && /hops === 1/.test(ng) && /initialHop && isPrivateOrLocalHostname\(fromHost\)/.test(ng));
+t('ffmpeg proxy is used by downloads and recordings', /createFfmpegProxy/.test(dl) && /createFfmpegProxy/.test(main) && /'-http_proxy'/.test(dl) && /'-http_proxy'/.test(main));
+t('proxy checks private IP literals explicitly', /isPrivateOrLocalHostname\(h\)/.test(read('src/main/ffmpeg-proxy.js')));
+t('proxy is closed on download completion', /if \(proxy\) proxy\.close\(\)/.test(dl));
+t('proxy is closed on recording stop/exit', /recordingProxy\.close\(\)/.test(main));
 
 console.log(failed ? 'SOURCE_ASSESSMENT_FIX_TESTS FAILED (' + failed + ')' : 'SOURCE_ASSESSMENT_FIX_TESTS PASSED');
 process.exitCode = failed ? 1 : 0;

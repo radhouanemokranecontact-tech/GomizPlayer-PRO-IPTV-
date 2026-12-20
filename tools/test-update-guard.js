@@ -1,6 +1,10 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+// Spy on fsync so the durability claim is actually exercised.
+const realFsync = fs.fsyncSync;
+let fsyncCalls = 0;
+fs.fsyncSync = function (...args) { fsyncCalls += 1; return realFsync.apply(this, args); };
 const { UpdateGuard } = require(path.join(__dirname, '..', 'src', 'main', 'update-guard.js'));
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gomiz-guard-'));
@@ -27,3 +31,12 @@ if (g.shouldOfferRollback()) ok('rollback offered after 2 crashes + version chan
 
 g.dismissRollback();
 if (!g.shouldOfferRollback()) ok('dismiss clears rollback state'); else fail('dismissRollback');
+
+// Durable atomic writes: no truncated .tmp file may survive a save.
+const stateFile = path.join(dir, 'update-guard.json');
+const fsyncBefore = fsyncCalls;
+g.noteHealthy('1.0.11');
+if (fsyncCalls > fsyncBefore) ok('save fsyncs before rename'); else fail('save did not fsync');
+if (!fs.existsSync(stateFile + '.tmp')) ok('atomic save leaves no .tmp file'); else fail('atomic save left .tmp');
+const parsed = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+if (parsed.lastGoodVersion === '1.0.11' && parsed.crashes === 0) ok('durable save keeps complete state'); else fail('durable state content');

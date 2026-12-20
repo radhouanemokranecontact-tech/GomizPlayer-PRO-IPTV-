@@ -43,6 +43,7 @@ const { Store } = require('./store');
 const { parseM3U, xtreamUrl, xtreamAccountUrl, looksLikePlaylist, isHlsPlaylist, keyFor } = require('./m3u');
 const { parseEpg } = require('./epg');
 const { Downloads } = require('./downloads');
+const { createFfmpegProxy } = require('./ffmpeg-proxy');
 const proIpc = require('./pro/ipc');
 const { applyFlags: applyProFlags } = require('./pro/flags');
 let proApi = null;
@@ -2198,6 +2199,8 @@ let recordingPath = null;
 let recordingTarget = null;
 let recordingLastError = null;
 let recordingStopRequested = false; // distinguishes a user stop from an ffmpeg crash
+let recordingProxy = null; // validating loopback proxy for ffmpeg HTTP(S)
+let recordingStarting = false; // synchronously guards concurrent starts and startup stops
 
 
 function recordingsDirPath() {
@@ -2208,6 +2211,7 @@ function recordingsDirPath() {
 async function stopRecordingInternal() {
   const proc = recordingProc;
   const prevPath = recordingPath;
+  if (recordingProxy) { recordingProxy.close(); recordingProxy = null; recordingStopRequested = true; }
   if (!proc) {
     const had = !!recordingPath || !!recordingTarget;
     recordingProc = null;
@@ -2219,6 +2223,7 @@ async function stopRecordingInternal() {
   recordingPath = null;
   recordingTarget = null;
   recordingStopRequested = true;
+  if (recordingProxy) { try { recordingProxy.close(); } catch (_) {} recordingProxy = null; }
   await new Promise((resolve) => {
     let done = false;
     const finish = () => { if (done) return; done = true; resolve(); };
@@ -2230,17 +2235,27 @@ async function stopRecordingInternal() {
 }
 
 async function startRecordingCore(payload, opts = {}) {
+  if (recordingStarting) return { error: 'busy' };
+  recordingStarting = true;
+  try { return await startRecordingCoreInner(payload, opts); }
+  finally { recordingStarting = false; }
+}
+
+async function startRecordingCoreInner(payload, opts = {}) {
     const url = payload && payload.url;
     if (!url) return { error: 'no url' };
+    recordingStopRequested = false;
     try { await assertSafeUrl(url, { allowRecordingProtocols: true }); } catch (e) { return { error: e.message || 'invalid url' }; }
     // Stability fix: do NOT preflight the stream through our own HTTP/DNS guard.
     // ffmpeg handles redirects natively; a DNS AggregateError here used to abort
     // perfectly valid public channels before recording even started.
     // Only literal dangerous hostnames are blocked — no DNS lookup, no HTTP call.
     const streamUrl = String(url);
+    let initialHost = '';
     try {
       const u = new URL(streamUrl);
       const host = String(u.hostname || '').toLowerCase().replace(/^\[|\]$/, '').replace(/\.$/, '');
+      initialHost = host;
       if (isMetadataHostname(host) || /^0\./.test(host)) {
         return { error: 'local/private recording URL blocked' };
       }
@@ -2272,12 +2287,20 @@ async function startRecordingCore(payload, opts = {}) {
       return { error: 'ffmpeg unavailable' };
     }
     // Scheme-specific whitelist: a remote playlist must never make ffmpeg read file:/concat:/subfile: or hop to other protocols.
-    const scheme = (() => { try { return new URL(String(url)).protocol.replace(':', ''); } catch (_) { return 'http'; } })();
-    const whitelist = /^rtmps?$/.test(scheme) ? 'rtmp,rtmps,tcp,tls,crypto'
-      : /^rtsps?$/.test(scheme) ? 'rtsp,rtsps,rtp,tcp,tls,udp,crypto'
-      : scheme === 'udp' ? 'udp,rtp'
-      : 'http,https,tcp,tls,crypto';
-    const args = ['-y', '-nostdin', '-protocol_whitelist', whitelist, '-rw_timeout', '30000000', '-i', streamUrl];
+    const scheme = (() => { try { return new URL(String(url)).protocol.replace(':', ''); } catch (_) { return ''; } })();
+    if (scheme !== 'http' && scheme !== 'https') return { error: 'Only http/https streams are supported' };
+    const whitelist = 'http,https,tcp,tls,crypto';
+    let proxyUrl = '';
+    if (scheme === 'http' || scheme === 'https') {
+      recordingProxy = createFfmpegProxy({ initialHost, lan: isPrivateOrLocalHostname(initialHost) });
+      try { proxyUrl = await recordingProxy.listen(); } catch (err) {
+        recordingProxy.close(); recordingProxy = null;
+        return { error: 'Could not start validated proxy: ' + (err && err.message ? err.message : String(err)) };
+      }
+    }
+    const args = ['-y', '-nostdin', '-protocol_whitelist', whitelist, '-rw_timeout', '30000000'];
+    if (proxyUrl) args.push('-http_proxy', proxyUrl);
+    args.push('-i', streamUrl);
     if (headers && typeof headers === 'object' && Object.keys(headers).length) {
       // ffmpeg requires each header line to end with CRLF (joining with '' produced one malformed line)
       const pairs = Object.entries(headers)
@@ -2291,13 +2314,20 @@ async function startRecordingCore(payload, opts = {}) {
   try {
     proc = spawn(ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   } catch (err) {
+    if (recordingProxy) { recordingProxy.close(); recordingProxy = null; }
     return { error: String(err && err.message || err) };
   }
   recordingProc = proc;
   recordingPath = outPath;
   recordingTarget = target;
   recordingLastError = null;
-  recordingStopRequested = false;
+  if (recordingStopRequested) {
+    // A stop arrived while the proxy was being set up or ffmpeg was spawning.
+    try { proc.kill('SIGKILL'); } catch (_) {}
+    if (recordingProxy) { recordingProxy.close(); recordingProxy = null; }
+    recordingProc = null; recordingPath = null; recordingTarget = null;
+    return { ok: true, path: outPath };
+  }
   let stderr = '';
   if (proc.stderr) {
     // ffmpeg is long-running and can emit unbounded progress/log output.
@@ -2311,6 +2341,7 @@ async function startRecordingCore(payload, opts = {}) {
   let earlyDone = false;
   const early = new Promise((resolve) => { resolveEarly = resolve; });
   const onEnd = (reason) => {
+    if (recordingProxy) { recordingProxy.close(); recordingProxy = null; }
     if (recordingProc === proc) { recordingProc = null; recordingPath = null; recordingTarget = null; }
     if (earlyDone) return;
     earlyDone = true;

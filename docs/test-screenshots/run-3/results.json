@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T02:09:59.020Z",
+  "generatedAt": "2026-12-20T10:49:36.424Z",
   "results": [
     {
       "name": "home renders",
@@ -63,17 +63,17 @@
     {
       "name": "navigate live",
       "ok": true,
-      "detail": "LOCAL TIME\n03:09:39\nMon, Nov 30, 2026\nWEATHER\n0°C\nWeather un"
+      "detail": "LOCAL TIME\n11:49:17\nSun, Dec 20, 2026\nWEATHER\n0°C\nWeather un"
     },
     {
       "name": "navigate guide",
       "ok": true,
-      "detail": "LOCAL TIME\n03:09:40\nMon, Nov 30, 2026\nWEATHER\n0°C\nWeather un"
+      "detail": "LOCAL TIME\n11:49:18\nSun, Dec 20, 2026\nWEATHER\n0°C\nWeather un"
     },
     {
       "name": "navigate favorites",
       "ok": true,
-      "detail": "LOCAL TIME\n03:09:40\nMon, Nov 30, 2026\nWEATHER\n0°C\nWeather un"
+      "detail": "LOCAL TIME\n11:49:18\nSun, Dec 20, 2026\nWEATHER\n0°C\nWeather un"
     },
     {
       "name": "navigate downloads",
@@ -83,7 +83,7 @@
     {
       "name": "navigate recordings",
       "ok": true,
-      "detail": "Recordings\n\n17 items\n\nRec-A_2026-11-30T02-09-00-458Z.ts\n512 "
+      "detail": "Recordings\n\n15 items\n\nRec-A_2026-12-20T10-48-39-252Z.ts\n512 "
     },
     {
       "name": "multiview overlay",
@@ -180,7 +180,7 @@
       "name": "js-errors",
       "ok": true,
       "errors": [],
-      "networkErrors": 24
+      "networkErrors": 20
     }
   ],
   "errors": [
@@ -203,11 +203,7 @@
     "console: Failed to load resource: the server responded with a status of 400 ()",
     "console: Failed to load resource: the server responded with a status of 400 ()",
     "console: Failed to load resource: the server responded with a status of 400 ()",
-    "console: Failed to load resource: the server responded with a status of 400 ()",
-    "console: Failed to load resource: the server responded with a status of 400 ()",
-    "console: Failed to load resource: the server responded with a status of 400 ()",
-    "console: Failed to load resource: the server responded with a status of 400 ()",
     "console: Failed to load resource: the server responded with a status of 400 ()"
   ],
-  "appLogTail": "\r\n\r\nDevTools listening on ws://127.0.0.1:9361/devtools/browser/68c683db-579b-4702-a4e3-757557f76e86\r\n"
+  "appLogTail": "\r\n\r\nDevTools listening on ws://127.0.0.1:9361/devtools/browser/e379a59b-f88b-4120-b026-a99d60d25ff4\r\n"
 }

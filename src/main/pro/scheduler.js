@@ -12,7 +12,7 @@ const MAX_DURATION_MS = 12 * 3600 * 1000;
 /** Shared validation used by both the main process and the renderer-facing IPC. */
 function validateScheduleInput(input, now = Date.now()) {
   const url = String((input && input.url) || '');
-  if (!/^(https?|rtmps?|rtsps?|udp):\/\//i.test(url)) throw new Error('Invalid stream URL');
+  if (!/^https?:\/\//i.test(url)) throw new Error('Invalid stream URL');
   const startAt = Number(input.startAt), endAt = Number(input.endAt);
   if (!Number.isFinite(startAt) || !Number.isFinite(endAt)) throw new Error('Invalid times');
   if (endAt <= startAt) throw new Error('End must be after start');
@@ -45,6 +45,7 @@ class Scheduler {
     this.now = now || (() => Date.now());
     this.tickMs = tickMs || 15000;
     this.timer = null; this.busy = false; this.activeId = null; this.generation = 0;
+    this.inFlight = new Set(); // actions already started/stopped, independent of generation
   }
 
   list() { return (this.load() || []).slice().sort((a, b) => a.startAt - b.startAt); }
@@ -94,14 +95,19 @@ class Scheduler {
     try {
       const all = this.load() || []; let changed = false; const now = this.now();
       for (const e of all) {
+        if (this.inFlight.has(e.id)) continue; // never duplicate an action already awaited
         if (e.state === 'recording') {
           const active = this.activeId === e.id && (!this.isActive || this.isActive(e));
           if (now < e.endAt && this.activeId === e.id && !active) {
             e.state = 'failed'; e.error = 'stopped-early'; e.actualEndAt = now; this.activeId = null; changed = true;
           } else if (now >= e.endAt) {
             if (!alive()) break;
+            this.inFlight.add(e.id);
             let stopped = true;
             try { await this.stopFn(e); } catch (err) { stopped = false; e.error = 'stop-failed: ' + (err && err.message || err); }
+            finally { this.inFlight.delete(e.id); }
+            // Keep bookkeeping: the side effect already happened. A generation
+            // change must not leave activeId stale or skip the state write.
             e.actualEndAt = now;
             if (stopped && fileIsUsable(e.file)) {
               e.state = 'done';
@@ -122,7 +128,9 @@ class Scheduler {
               continue;
             }
             if (!alive()) break;
+            this.inFlight.add(e.id);
             let r; try { r = await this.startFn(e); } catch (err) { r = { error: String(err && err.message || err) }; }
+            finally { this.inFlight.delete(e.id); }
             if (r && r.ok) {
               e.state = 'recording'; e.file = r.path || ''; e.actualStartAt = this.now(); e.error = ''; this.activeId = e.id;
             } else {
@@ -136,10 +144,20 @@ class Scheduler {
       const finished = all.filter((x) => x.state === 'done' || x.state === 'failed' || x.state === 'missed');
       let out = all;
       if (finished.length > 50) { const drop = new Set(finished.sort((a, b) => a.endAt - b.endAt).slice(0, finished.length - 50).map((x) => x.id)); out = all.filter((x) => !drop.has(x.id)); changed = true; }
-      if (!alive()) return;
       if (changed) {
-        this.save(out);
-        if (this.onStateChange) { try { this.onStateChange(out); } catch (_) {} }
+        // Merge with the latest store: a wake()/add() during an awaited
+        // start/stop must not be clobbered, but the completed action must be
+        // persisted even if the generation changed.
+        const latest = this.load() || [];
+        const hadIds = new Set(all.map((x) => x.id));
+        const outIds = new Set(out.map((x) => x.id));
+        const removedIds = new Set([...hadIds].filter((id) => !outIds.has(id)));
+        const byId = new Map(latest.map((x) => [x.id, x]));
+        for (const x of out) byId.set(x.id, x);
+        for (const id of removedIds) byId.delete(id);
+        const merged = [...byId.values()];
+        this.save(merged);
+        if (this.onStateChange) { try { this.onStateChange(merged); } catch (_) {} }
       }
     } catch (err) {
       // F-14: never swallow scheduler errors silently.

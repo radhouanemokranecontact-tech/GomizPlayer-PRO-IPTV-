@@ -21,7 +21,7 @@ const t = (n, c) => (c ? ok(n) : bad(n));
   for (const u of ['file:///etc/passwd', 'ftp://x/y', 'javascript:alert(1)', 'rtmp://x/y']) {
     try { await ng.assertSafeUrl(u); bad('rejects ' + u); } catch (_) { ok('rejects ' + u); }
   }
-  try { await ng.assertSafeUrl('rtmp://example.com/x', { allowRecordingProtocols: true }); ok('allows rtmp for recording'); } catch (e) { bad('allows rtmp for recording', e.message); }
+  try { await ng.assertSafeUrl('rtmp://example.com/x', { allowRecordingProtocols: true }); bad('rejects rtmp for recording'); } catch (e) { ok('rejects rtmp for recording'); }
 
   // local test servers
   const big = Buffer.alloc(5 * 1024 * 1024, 0x61);
@@ -46,10 +46,30 @@ const t = (n, c) => (c ? ok(n) : bad(n));
   // redirect loop cap
   const srvL = http.createServer((q, r) => { r.writeHead(302, { location: '/' }); r.end(); });
   await new Promise((r) => srvL.listen(0, '127.0.0.1', r));
-  try { await ng.safeGet(`http://127.0.0.1:${srvL.address().port}/`, { guard: 'none', maxRedirects: 3 }); bad('redirect loop capped'); } catch (e) { t('redirect loop capped', /Too many/.test(e.message)); }
+  try { await ng.safeGet(`http://127.0.0.1:${srvL.address().port}/`, { guard: 'none', maxRedirects: 3 }); bad('redirect loop capped'); } catch (e) { t('redirect loop capped or blocked on later private hop', /Too many|Unsafe redirect/.test(e.message)); }
   // decompression bomb capped while streaming
   const r2 = await ng.safeGet(`http://127.0.0.1:${pB}/gz`, { guard: 'none' });
   try { await ng.readLimited(r2.stream, 1024 * 1024); bad('gzip body capped'); } catch (e) { t('gzip body capped', /too large/.test(e.message)); }
+
+  // Redirect cap with hostnames that are not private-looking. DNS is stubbed
+  // only for this loop so the cap path (not the private-hop block) is exercised.
+  const dns = require('dns');
+  const realLookup = dns.lookup;
+  dns.lookup = function (host, opts, cb) {
+    if (typeof opts === 'function') { cb = opts; opts = {}; }
+    if (String(host).endsWith('.example.test')) {
+      if (opts && opts.all) return process.nextTick(() => cb(null, [{ address: '127.0.0.1', family: 4 }]));
+      return process.nextTick(() => cb(null, '127.0.0.1', 4));
+    }
+    return realLookup.apply(dns, arguments);
+  };
+  const srvR = http.createServer((q, r) => {
+    const next = q.url === '/b' ? 'http://a.example.test:' + srvR.address().port + '/a' : 'http://b.example.test:' + srvR.address().port + '/b';
+    r.writeHead(302, { location: next }); r.end();
+  });
+  await new Promise((r) => srvR.listen(0, '127.0.0.1', r));
+  try { await ng.safeGet(`http://a.example.test:${srvR.address().port}/a`, { guard: 'custom', maxRedirects: 3 }); bad('redirect cap'); } catch (e) { t('redirect cap reached', /Too many/.test(e.message)); }
+  dns.lookup = realLookup; srvR.close();
 
   srvA.close(); srvB.close(); srvL.close();
   console.log(failed ? 'NET-GUARD TESTS FAILED' : 'ALL NET-GUARD TESTS PASSED');

@@ -93,7 +93,9 @@ let failed = 0; const t = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n
   t('strict export only keeps verified-alive live channels', !/dead1/.test(fs.readFileSync(strict.path, 'utf8')));
 
   // catch-up
-  const cu = await call('pro:catchup:url', { item: { url: 'http://h/live/u/p/9.ts', catchup: { type: 'xc' } }, start: Date.now() - 7200e3, end: Date.now() - 3600e3 });
+  const endMs = Date.now() - 3600e3;
+  const startMs = endMs - 3600e3; // exact 60 minutes, independent of the wall-clock minute
+  const cu = await call('pro:catchup:url', { item: { url: 'http://h/live/u/p/9.ts', catchup: { type: 'xc' } }, start: startMs, end: endMs });
   t('catchup url via ipc', cu.ok && /\/timeshift\/u\/p\/60\//.test(cu.url), JSON.stringify(cu));
   t('catchup rejects non-http result', !(await call('pro:catchup:url', { item: { url: 'file:///x', catchup: { type: 'default' } }, start: Date.now() - 7200e3, end: Date.now() - 3600e3 })).ok);
 

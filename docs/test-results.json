@@ -1,14 +1,14 @@
 {
-  "version": "2.0.8",
-  "generatedAt": "2026-11-30T02:10:06.849Z",
-  "total": 40,
-  "passed": 40,
+  "version": "2.0.9",
+  "generatedAt": "2026-12-20T10:49:43.948Z",
+  "total": 41,
+  "passed": 41,
   "failed": 0,
   "results": [
     {
       "name": "test:ssrf",
       "ok": true,
-      "durationMs": 459,
+      "durationMs": 480,
       "tail": [
         "BLOCKED http://100.64.0.1/",
         "BLOCKED http://metadata.google.internal/",
@@ -16,7 +16,7 @@
         "BLOCKED http://metadata.svc/",
         "ALLOWED https://example.com",
         "SSRF_TEST_OK",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:ssrf",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:ssrf",
         "npm notice run node tools/test-ssrf.js"
       ],
       "exitCode": 0
@@ -24,7 +24,7 @@
     {
       "name": "test:classification",
       "ok": true,
-      "durationMs": 435,
+      "durationMs": 366,
       "tail": [
         "PASS unknown-category-ambiguous-stream",
         "PASS unknown-category-vod-ext-defaults-movie",
@@ -32,7 +32,7 @@
         "PASS stored-explicit-kind-series",
         "PASS demo-playlist-classification",
         "ALL CLASSIFICATION TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:classification",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:classification",
         "npm notice run node tools/test-classification.js"
       ],
       "exitCode": 0
@@ -40,9 +40,9 @@
     {
       "name": "test:secrets:audit",
       "ok": true,
-      "durationMs": 429,
+      "durationMs": 368,
       "tail": [
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:secrets:audit",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:secrets:audit",
         "npm notice run node tools/test-secrets-audit.js",
         "[security] encrypt failed encrypt-failed",
         "[security] async decrypt failed, trying sync fallback bad ciphertext",
@@ -56,12 +56,12 @@
     {
       "name": "test:backup",
       "ok": true,
-      "durationMs": 441,
+      "durationMs": 371,
       "tail": [
         "PASS backupNow creates a listed backup",
         "PASS restoreBackup succeeds on a valid backup",
         "PASS restoreBackup rejects path traversal",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:backup",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:backup",
         "npm notice run node tools/test-backup.js"
       ],
       "exitCode": 0
@@ -69,14 +69,15 @@
     {
       "name": "test:update-guard",
       "ok": true,
-      "durationMs": 436,
+      "durationMs": 383,
       "tail": [
-        "PASS noteStartup records version",
-        "PASS snapshotBeforeUpdate creates a file",
         "PASS noteHealthy resets crash counter",
         "PASS rollback offered after 2 crashes + version change",
         "PASS dismiss clears rollback state",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:update-guard",
+        "PASS save fsyncs before rename",
+        "PASS atomic save leaves no .tmp file",
+        "PASS durable save keeps complete state",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:update-guard",
         "npm notice run node tools/test-update-guard.js"
       ],
       "exitCode": 0
@@ -84,7 +85,7 @@
     {
       "name": "test:manifest-signature",
       "ok": true,
-      "durationMs": 451,
+      "durationMs": 395,
       "tail": [
         "PASS binding rejects replay/rollback (not newer)",
         "PASS binding rejects missing update info",
@@ -92,7 +93,7 @@
         "PASS verify rejects expired manifest",
         "PASS verify accepts unexpired manifest",
         "PASS validUntil is covered by the signature",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:manifest-signature",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:manifest-signature",
         "npm notice run node tools/test-manifest-signature.js"
       ],
       "exitCode": 0
@@ -100,11 +101,11 @@
     {
       "name": "test:epg-stream",
       "ok": true,
-      "durationMs": 448,
+      "durationMs": 382,
       "tail": [
         "PASS epg-stream-parse",
-        "PASS epg-stream-5000 (14ms)",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:epg-stream",
+        "PASS epg-stream-5000 (13ms)",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:epg-stream",
         "npm notice run node tools/test-epg-stream.js"
       ],
       "exitCode": 0
@@ -112,7 +113,7 @@
     {
       "name": "test:classification-parity",
       "ok": true,
-      "durationMs": 423,
+      "durationMs": 391,
       "tail": [
         "PASS vod-file-mkv",
         "PASS hls-playlist-with-live-name",
@@ -120,7 +121,7 @@
         "PASS xtream-vod-param",
         "PASS empty-unknown",
         "PARITY_JS_RESULT 9/9",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:classification-parity",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:classification-parity",
         "npm notice run node tools/test-classification-parity.js"
       ],
       "exitCode": 0
@@ -128,15 +129,15 @@
     {
       "name": "test:net-guard",
       "ok": true,
-      "durationMs": 472,
+      "durationMs": 422,
       "tail": [
-        "PASS guard=all blocks loopback",
         "PASS guard=all blocks *.localhost",
         "PASS guard=none follows redirect",
-        "PASS redirect loop capped",
+        "PASS redirect loop capped or blocked on later private hop",
         "PASS gzip body capped",
+        "PASS redirect cap reached",
         "ALL NET-GUARD TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:net-guard",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:net-guard",
         "npm notice run node tools/test-net-guard.js"
       ],
       "exitCode": 0
@@ -144,7 +145,7 @@
     {
       "name": "test:hardening",
       "ok": true,
-      "durationMs": 1032,
+      "durationMs": 983,
       "tail": [
         "PASS cachePath contains \"/../../../etc/passwd\"",
         "PASS cachePath contains \"..\\\\..\\\\win\"",
@@ -152,7 +153,7 @@
         "PASS remote playlist drops file/javascript/data URLs",
         "PASS local playlist keeps file URLs but drops script/data",
         "ALL HARDENING TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:hardening",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:hardening",
         "npm notice run node tools/test-hardening.js"
       ],
       "exitCode": 0
@@ -160,15 +161,15 @@
     {
       "name": "test:pro",
       "ok": true,
-      "durationMs": 1693,
+      "durationMs": 1622,
       "tail": [
-        "PASS late start inside window",
         "PASS remove stops active",
         "PASS early exit marks failed and frees slot",
         "PASS next entry can start after early exit",
+        "PASS wake during start does not duplicate or desync",
         "PASS recover after restart re-queues",
         "ALL PRO TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:pro",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:pro",
         "npm notice run node tools/test-pro.js"
       ],
       "exitCode": 0
@@ -176,7 +177,7 @@
     {
       "name": "test:pro-ipc",
       "ok": true,
-      "durationMs": 4823,
+      "durationMs": 4767,
       "tail": [
         "PASS catchup url via ipc",
         "PASS catchup rejects non-http result",
@@ -184,7 +185,7 @@
         "PASS schedule rejects file: url",
         "PASS schedule remove",
         "ALL PRO IPC TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:pro-ipc",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:pro-ipc",
         "npm notice run node tools/test-pro-ipc.js"
       ],
       "exitCode": 0
@@ -192,7 +193,7 @@
     {
       "name": "test:media",
       "ok": true,
-      "durationMs": 1762,
+      "durationMs": 1693,
       "tail": [
         "PASS header injection is neutralised",
         "PASS output mp4 has video+audio",
@@ -200,7 +201,7 @@
         "PASS recording args produce a TS file",
         "PASS recording sent both headers",
         "ALL MEDIA INTEGRATION TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:media",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:media",
         "npm notice run node tools/test-media-integration.js"
       ],
       "exitCode": 0
@@ -208,7 +209,7 @@
     {
       "name": "test:player-engine",
       "ok": true,
-      "durationMs": 422,
+      "durationMs": 366,
       "tail": [
         "PASS Multiview attaches HLS media before loading its source",
         "PASS Quick info reports DASH engine distinctly",
@@ -216,7 +217,7 @@
         "PASS Multiview MPEG-TS feature detection is exception-safe",
         "PASS Multiview registers MPEG-TS error listener before attaching media",
         "ALL PLAYER ENGINE CONTRACT TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:player-engine",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:player-engine",
         "npm notice run node tools/test-player-engine-contract.js"
       ],
       "exitCode": 0
@@ -224,10 +225,10 @@
     {
       "name": "test:multiview-overlay",
       "ok": true,
-      "durationMs": 420,
+      "durationMs": 364,
       "tail": [
         "PASS failed-stream actions remain above the error overlay",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:multiview-overlay",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:multiview-overlay",
         "npm notice run node tools/test-multiview-failed-overlay.js"
       ],
       "exitCode": 0
@@ -235,7 +236,7 @@
     {
       "name": "test:bugfix",
       "ok": true,
-      "durationMs": 425,
+      "durationMs": 374,
       "tail": [
         "PASS explicit stream_type series beats Movies group and Episode name",
         "PASS stored kind live beats movie group",
@@ -243,7 +244,7 @@
         "PASS library(__proto__) returns the default profile",
         "PASS importBackup ignores __proto__ library key",
         "ALL BUGFIX REGRESSIONS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:bugfix",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:bugfix",
         "npm notice run node tools/test-bugfix-regressions.js"
       ],
       "exitCode": 0
@@ -251,11 +252,11 @@
     {
       "name": "test:secrets",
       "ok": true,
-      "durationMs": 608,
+      "durationMs": 538,
       "tail": [
         "PASS: no smoke-epg.xml created in real userData (existedBefore=false, existsAfter=false)",
         "TEST_SECRETS_RESULT PASS",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:secrets",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:secrets",
         "npm notice run node node_modules/electron/cli.js tools/test-secrets.js",
         "[security] async decrypt failed, trying sync fallback Error while decrypting the ciphertext provided to safeStorage.decryptStringAsync.",
         "[security] using sync decrypt fallback for legacy encrypted data",
@@ -267,7 +268,7 @@
     {
       "name": "test:ui",
       "ok": true,
-      "durationMs": 21884,
+      "durationMs": 21523,
       "tail": [
         " \"channels survive shrinking the layout\": true,",
         " \"arabic RTL + labels\": true,",
@@ -275,7 +276,7 @@
         "}",
         "errors: none",
         "MULTIVIEW UI PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:ui",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:ui",
         "npm notice run node tools/ui-smoke.js . && node tools/ui-multiview.js ."
       ],
       "exitCode": 0
@@ -283,11 +284,11 @@
     {
       "name": "smoke",
       "ok": true,
-      "durationMs": 17869,
+      "durationMs": 17708,
       "tail": [
         "SMOKE_RESULT PASS ",
         "SMOKE_DETAIL source-add:ok | epg-add:12 | items:15 | home:772 | movies:142 | series:102 | favorites:102 | downloads:13 | sources:59 | settings:164 | epg-labels:1 | player-live-ui:ok | player-live-epg:ok | drawer-browser:100/3/ok | drawer-group:70/ok | drawer-dedupe:ok | drawer-search:11/ok | drawer-more:100>141/ok | player-drawer-current:ok | player-vod-ui:ok | live-open-direct:ok | live-reopen:ok | live-drawer-close:ok | live-close-home:ok | nav-clicks:ok | rtl-row:ltr/2/ok | layout-rows:4 | layout-reorder:ok | layout-density:ok | layout-limit:ok | layout-card-w:132/196 | layout-hide:ok | layout-drag:ok | subtitles-rows:6 | fav-ui-click:0->1/on | fav-view-count:15 | player-open:yes | player-error:no | player-controls:24 | subtitle-api:true | player-closed:yes | player-live:no | audio-hidden:yes | fav-added:1 | fav-cleared:0 | pro-page:ok | pro-status:ok | pro-dupes:ok | pro-parental-get:ok(pinSet=false) | pro-sched-reject-past:ok | pro-sched-reject-file-url:ok | pro-sched-add-list:ok | pro-sched-remove:ok | pro-catchup:ok | pro-health-scan:ok(0/0) | pro-health-summary:ok | parental-pin-set:ok | pro-parental-set:ok | pro-parental-clear:ok | parental-pin-clear:ok | search-results:2",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 smoke",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 smoke",
         "npm notice run electron . --smoke-test"
       ],
       "exitCode": 0
@@ -295,7 +296,7 @@
     {
       "name": "test:navigation",
       "ok": true,
-      "durationMs": 4064,
+      "durationMs": 3963,
       "tail": [
         "PASS clicking drawer button focuses search",
         "PASS picking a channel closes drawer and keeps focus on player",
@@ -303,7 +304,7 @@
         "PASS visible keyboard focus styling exists",
         "PASS no JavaScript errors",
         "ALL NAVIGATION TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:navigation",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:navigation",
         "npm notice run node tools/test-navigation.js ."
       ],
       "exitCode": 0
@@ -311,7 +312,7 @@
     {
       "name": "test:scheduled-recording",
       "ok": true,
-      "durationMs": 45361,
+      "durationMs": 45382,
       "tail": [
         "PASS scheduler marks entry done",
         "PASS file exists in recording folder without restart",
@@ -319,7 +320,7 @@
         "PASS recording stopped at end time",
         "PASS no app errors",
         "ALL SCHEDULED RECORDING TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:scheduled-recording",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:scheduled-recording",
         "npm notice run node tools/test-scheduled-recording.js"
       ],
       "exitCode": 0
@@ -327,15 +328,15 @@
     {
       "name": "test:sidebar",
       "ok": true,
-      "durationMs": 1557,
+      "durationMs": 1406,
       "tail": [
         "  \"navBottom\": 721.5,",
         "  \"sidebarTop\": 0,",
         "  \"sidebarBottom\": 881",
         "}",
-        "screenshot: C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-sidebar-hwIlGm\\sidebar.png",
+        "screenshot: C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-sidebar-USOxel\\sidebar.png",
         "SIDEBAR_LAYOUT PASS",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:sidebar",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:sidebar",
         "npm notice run node tools/ui-sidebar-check.js"
       ],
       "exitCode": 0
@@ -343,7 +344,7 @@
     {
       "name": "test:download-progress",
       "ok": true,
-      "durationMs": 2960,
+      "durationMs": 2912,
       "tail": [
         "PASS received estimate increases while downloading",
         "PASS percentage is greater than zero before completion",
@@ -351,7 +352,7 @@
         "PASS download completes",
         "PASS final total equals received",
         "ALL DOWNLOAD PROGRESS TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:download-progress",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:download-progress",
         "npm notice run node tools/test-download-progress.js"
       ],
       "exitCode": 0
@@ -359,11 +360,11 @@
     {
       "name": "test:update-button",
       "ok": true,
-      "durationMs": 2335,
+      "durationMs": 2226,
       "tail": [
         "CHECK_RESULT {\"check\":{\"ok\":true,\"version\":\"\"},\"status\":{\"status\":\"none\",\"version\":\"\",\"progress\":0,\"message\":\"\"},\"events\":[\"none\"]}",
         "UPDATE_BUTTON_ALIVE",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:update-button",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:update-button",
         "npm notice run node tools/test-update-button.js"
       ],
       "exitCode": 0
@@ -371,12 +372,12 @@
     {
       "name": "test:pin-rate-limit",
       "ok": true,
-      "durationMs": 981,
+      "durationMs": 903,
       "tail": [
         "PASS wrong PIN attempts are rate-limited / locked",
         "PASS correct PIN is blocked while locked",
         "PIN_RATE_LIMIT_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:pin-rate-limit",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:pin-rate-limit",
         "npm notice run node tools/test-pin-rate-limit.js"
       ],
       "exitCode": 0
@@ -384,15 +385,15 @@
     {
       "name": "test:pin-visual",
       "ok": true,
-      "durationMs": 3715,
+      "durationMs": 3479,
       "tail": [
         "PIN_SET true",
         "PARENTAL_ENABLED true",
-        "PIN_STATUS {\"pinSet\":true,\"locked\":true,\"retryAfterMs\":4930,\"fails\":10}",
+        "PIN_STATUS {\"pinSet\":true,\"locked\":true,\"retryAfterMs\":4924,\"fails\":10}",
         "VISIBLE_TOAST [\"The source may be offline, geo-blocked or using a codec this app cannot decode.\",\"Too many wrong attempts. Try again in a few minutes. (5s)\",\"Too many wrong attempts. Try again in a few minutes.\"]",
-        "PIN_VISUAL_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-pin-visual-b1HR1l\\pin-lock.png",
+        "PIN_VISUAL_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-pin-visual-GvksDz\\pin-lock.png",
         "PIN_VISUAL_PASS",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:pin-visual",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:pin-visual",
         "npm notice run node tools/test-pin-visual.js"
       ],
       "exitCode": 0
@@ -400,15 +401,15 @@
     {
       "name": "test:ssrf-lan",
       "ok": true,
-      "durationMs": 435,
+      "durationMs": 395,
       "tail": [
-        "PASS LAN -> metadata redirect blocked",
-        "PASS LAN -> LAN redirect allowed",
+        "PASS LAN initial redirect to metadata blocked",
         "PASS LAN -> public redirect allowed",
         "PASS public -> public redirect allowed",
-        "PASS downloads no longer uses unrestricted guard=none",
+        "PASS downloads routes ffmpeg through the validating proxy",
+        "PASS proxy validates every host before connecting",
         "SSRF_LAN_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:ssrf-lan",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:ssrf-lan",
         "npm notice run node tools/test-ssrf-lan.js"
       ],
       "exitCode": 0
@@ -416,13 +417,13 @@
     {
       "name": "test:ssrf-visual",
       "ok": true,
-      "durationMs": 1531,
+      "durationMs": 1385,
       "tail": [
         "SOURCE_RESULT {\"error\":\"Unsafe redirect\"}",
         "VISIBLE_ERROR false",
-        "SSRF_VISUAL_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-ssrf-visual-rQbWds\\ssrf-block.png",
+        "SSRF_VISUAL_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-ssrf-visual-Kq81lG\\ssrf-block.png",
         "SSRF_VISUAL_PASS",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:ssrf-visual",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:ssrf-visual",
         "npm notice run node tools/test-ssrf-visual.js"
       ],
       "exitCode": 0
@@ -430,7 +431,7 @@
     {
       "name": "test:recording-integrity",
       "ok": true,
-      "durationMs": 437,
+      "durationMs": 370,
       "tail": [
         "PASS stop failure is not silently marked done",
         "PASS overlapping schedule is queued, not failed",
@@ -438,7 +439,7 @@
         "PASS tick errors are logged",
         "PASS shared schedule validator is exported",
         "RECORDING_INTEGRITY_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:recording-integrity",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:recording-integrity",
         "npm notice run node tools/test-recording-integrity.js"
       ],
       "exitCode": 0
@@ -446,14 +447,14 @@
     {
       "name": "test:recording-visual",
       "ok": true,
-      "durationMs": 9651,
+      "durationMs": 9614,
       "tail": [
         "SCHEDULE_STATES [[\"Rec-A\",\"recording\",\"\"],[\"Rec-B\",\"queued\",\"\"]]",
         "APP_LOG ",
-        "DevTools listening on ws://127.0.0.1:9343/devtools/browser/e962c001-a86b-4bf9-acc1-86bdaedb71f9",
-        "REC_VISUAL_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-rec-visual-x0C2nj\\recording-states.png",
+        "DevTools listening on ws://127.0.0.1:9343/devtools/browser/1785c721-f101-449d-94e0-40689468bf69",
+        "REC_VISUAL_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-rec-visual-w6gJwr\\recording-states.png",
         "REC_VISUAL_PASS",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:recording-visual",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:recording-visual",
         "npm notice run node tools/test-recording-visual.js"
       ],
       "exitCode": 0
@@ -461,13 +462,13 @@
     {
       "name": "test:audio-delay",
       "ok": true,
-      "durationMs": 425,
+      "durationMs": 360,
       "tail": [
         "PASS no audio delay slider in player UI",
         "PASS no audio delay label in player UI",
         "PASS no dead audio delay state field",
         "AUDIO_DELAY_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:audio-delay",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:audio-delay",
         "npm notice run node tools/test-audio-delay.js"
       ],
       "exitCode": 0
@@ -475,15 +476,15 @@
     {
       "name": "test:visual-regression",
       "ok": true,
-      "durationMs": 2641,
+      "durationMs": 2543,
       "tail": [
         "PASS pro screen renders with expected text",
         "PASS pro screenshot captured",
         "PASS downloads screen renders with expected text",
         "PASS downloads screenshot captured",
-        "VISUAL_SHOTS C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-visual-reg-JUKQ2y",
+        "VISUAL_SHOTS C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-visual-reg-sA8Isk",
         "VISUAL_REGRESSION_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:visual-regression",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:visual-regression",
         "npm notice run node tools/test-visual-regression.js"
       ],
       "exitCode": 0
@@ -491,7 +492,7 @@
     {
       "name": "test:release-compliance",
       "ok": true,
-      "durationMs": 422,
+      "durationMs": 368,
       "tail": [
         "PASS Windows Authenticode limitation is documented",
         "PASS weekly dependency audit workflow exists",
@@ -499,7 +500,7 @@
         "PASS release workflow restores blockMapUrl for differential updates",
         "PASS manifest signature covers blockMapUrl",
         "RELEASE_COMPLIANCE_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:release-compliance",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:release-compliance",
         "npm notice run node tools/test-release-compliance.js"
       ],
       "exitCode": 0
@@ -507,13 +508,13 @@
     {
       "name": "test:resource-limits",
       "ok": true,
-      "durationMs": 636,
+      "durationMs": 557,
       "tail": [
         "PASS 50k-channel playlist parses under 3s",
         "PASS multiview supports 6 tiles",
         "PASS downloads are bounded by MAX_ACTIVE",
         "RESOURCE_LIMIT_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:resource-limits",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:resource-limits",
         "npm notice run node tools/test-resource-limits.js"
       ],
       "exitCode": 0
@@ -521,13 +522,13 @@
     {
       "name": "test:privacy-visual",
       "ok": true,
-      "durationMs": 1631,
+      "durationMs": 1473,
       "tail": [
         "PASS location opt-in toggle visible",
         "PASS location auto is off by default",
-        "PRIVACY_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-privacy-visual-cXGgK5\\privacy.png",
+        "PRIVACY_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-privacy-visual-KWxBiP\\privacy.png",
         "PRIVACY_VISUAL_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:privacy-visual",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:privacy-visual",
         "npm notice run node tools/test-privacy-visual.js"
       ],
       "exitCode": 0
@@ -535,15 +536,15 @@
     {
       "name": "test:vod-download-visual",
       "ok": true,
-      "durationMs": 2011,
+      "durationMs": 1982,
       "tail": [
         "PASS download accepted",
         "FINAL Complete undefined ",
         "PASS movie download completes with bytes",
         "PASS Downloads page shows the movie",
-        "VOD_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-vod-visual-pMaRwd\\vod-complete.png",
+        "VOD_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-vod-visual-wdBDRn\\vod-complete.png",
         "VOD_VISUAL_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:vod-download-visual",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:vod-download-visual",
         "npm notice run node tools/test-vod-download-visual.js"
       ],
       "exitCode": 0
@@ -551,15 +552,15 @@
     {
       "name": "test:manual-recording-visual",
       "ok": true,
-      "durationMs": 8229,
+      "durationMs": 8049,
       "tail": [
-        "DevTools listening on ws://127.0.0.1:9353/devtools/browser/428946e4-f1ce-41a5-a986-96a3a59b17c7",
+        "DevTools listening on ws://127.0.0.1:9353/devtools/browser/391deecc-0bab-4f30-a85f-16f46e0d9a62",
         "STATUS_AFTER {\"recording\":false,\"path\":null,\"target\":null,\"error\":\"\"}",
         "PASS recording file saved",
         "PASS Recordings page shows the file",
-        "MANUAL_REC_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-rec-manual-y3JBsS\\manual-recording.png",
+        "MANUAL_REC_SHOT C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-rec-manual-3Uc0K3\\manual-recording.png",
         "MANUAL_RECORDING_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:manual-recording-visual",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:manual-recording-visual",
         "npm notice run node tools/test-manual-recording-visual.js"
       ],
       "exitCode": 0
@@ -567,15 +568,15 @@
     {
       "name": "test:full-app-real",
       "ok": true,
-      "durationMs": 34710,
+      "durationMs": 33814,
       "tail": [
         "PASS settings tab about :: \"‹ Back\\nSettings\\n\\nVersion, developer and contact / الإصدار والمطوّر\\n\\nGe\"",
         "PASS language toggle :: {\"lang\":\"ar\"}",
         "PASS search real channels :: {\"matches\":2}",
         "PASS exercise safe buttons across pages :: {\"clicked\":59,\"skipped\":17,\"sample\":[\"home:Back\",\"home:Refresh\",\"home:Refresh\",\"home:Refresh\",\"home:Play\",\"home:Details\",\"home:Add to My List\",\"home:Play\",\"home:Details\",\"home:Add to My List\",\"home:Pl",
-        "PASS js-errors (network errors: 24)",
+        "PASS js-errors (network errors: 20)",
         "SUMMARY 26/26 steps ok",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:full-app-real",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:full-app-real",
         "npm notice run node tools/test-full-app-real.js"
       ],
       "exitCode": 0
@@ -583,15 +584,15 @@
     {
       "name": "test:source-assessment-fixes",
       "ok": true,
-      "durationMs": 3662,
+      "durationMs": 387,
       "tail": [
-        "PASS DASH errors excluded from native guard",
-        "PASS subtitle bottom 0 selectable in settings",
-        "PASS active removal defers unlink until writer closes",
-        "PASS deferred removal retries past Windows handle release",
-        "PASS both finally blocks flush pending removals",
+        "PASS LAN private redirect allowed only on first hop",
+        "PASS ffmpeg proxy is used by downloads and recordings",
+        "PASS proxy checks private IP literals explicitly",
+        "PASS proxy is closed on download completion",
+        "PASS proxy is closed on recording stop/exit",
         "SOURCE_ASSESSMENT_FIX_TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:source-assessment-fixes",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:source-assessment-fixes",
         "npm notice run node tools/test-source-assessment-fixes.js"
       ],
       "exitCode": 0
@@ -599,7 +600,7 @@
     {
       "name": "test:download-remove-behavior",
       "ok": true,
-      "durationMs": 4026,
+      "durationMs": 3665,
       "tail": [
         "PASS remove() drops the record immediately",
         "PASS file is not yanked while writer still holds it",
@@ -607,8 +608,24 @@
         "PASS pending removal flag is cleared",
         "PASS inactive removal still deletes files immediately",
         "ALL DOWNLOAD REMOVE BEHAVIOR TESTS PASSED",
-        "npm notice run gomizplayer-pro-iptv@2.0.8 test:download-remove-behavior",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:download-remove-behavior",
         "npm notice run node tools/test-download-remove-behavior.js"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "test:ffmpeg-proxy",
+      "ok": true,
+      "durationMs": 3401,
+      "tail": [
+        "PASS LAN proxy blocks a different private host on a later hop",
+        "PASS target was not reached by the blocked hop",
+        "PASS cross-origin request reaches target",
+        "PASS auth/cookie headers stripped on cross-origin hop",
+        "PASS non-sensitive headers preserved",
+        "ALL FFMPEG PROXY TESTS PASSED",
+        "npm notice run gomizplayer-pro-iptv@2.0.9 test:ffmpeg-proxy",
+        "npm notice run node tools/test-ffmpeg-proxy.js"
       ],
       "exitCode": 0
     }

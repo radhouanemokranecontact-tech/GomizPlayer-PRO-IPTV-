@@ -2625,7 +2625,6 @@ function settingsGeneral(panel) {
 
 function promptModal(title, label, def, secret = false) {
   return new Promise((resolve) => {
-    promptResolve = resolve; // so closing via X/backdrop still resolves instead of hanging
     const wrap = el('div');
     wrap.appendChild(el('h2', null, title));
     wrap.appendChild(el('p', 'lead', label));
@@ -2641,6 +2640,9 @@ function promptModal(title, label, def, secret = false) {
     actions.appendChild(cancel);
     actions.appendChild(save);
     openModalWithActions(wrap, actions);
+    // Assign after openModal(): opening a modal settles any previous pending
+    // promise, so assigning earlier would cancel this prompt's own resolver.
+    promptResolve = resolve; // closing via X/backdrop still resolves instead of hanging
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } });
     setTimeout(() => { try { input.focus(); } catch (_) {} }, 0);
   });
@@ -3771,7 +3773,10 @@ function rangeField(label, min, max, value, step, onInput) {
 let modalReturnFocus = null;
 let modalFocusTimer = null;
 function openModal(content, opts = {}) {
-  if (modalRoot.hidden) modalReturnFocus = document.activeElement;
+  // A modal arriving over an open confirm/prompt must settle the pending
+  // promise first, otherwise its awaiter hangs until an unrelated close.
+  if (!modalRoot.hidden) closeModal();
+  modalReturnFocus = document.activeElement;
   modalBody.innerHTML = '';
   modalBody.appendChild(content);
   modalRoot.hidden = false;

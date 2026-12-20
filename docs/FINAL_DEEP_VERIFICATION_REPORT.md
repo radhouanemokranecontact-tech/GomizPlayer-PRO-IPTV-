@@ -92,4 +92,31 @@
 **اختبار سلوكي حقيقي (`tools/test-download-remove-behavior.js`):**
 يبدأ تنزيل HLS بمزيف ffmpeg، ويُبقي عملية PowerShell الملف بقفل حصري، ثم يستدعي `remove()` أثناء الكتابة، ويتحقق أن: السجل يُحذف فوراً، والملف لا يُنتزع من تحت الكاتب، وبعد تحرير القفل (مع تأخر مقصود يحاكي Windows) يُحذف الملف نهائياً ويُفرَّع علم `pendingRemoval`. أُثبت أن الاختبار **يفشل بدون الإصلاح** (ملف شبح + علم معلّق) و**ينجح معه**، ويختبر أيضاً أن حذف تنزيل غير نشط ما زال فورياً.
 
-**النتائج على Windows:** `npm run test:all` → **40/40 PASS** · `npm run release:check` → PASS. لا إصدار جديد، لا بناء installer، لا رفع إلى GitHub، النسخة ما زالت `2.0.7`.
+**النتائج على Windows:** `npm run test:all` → **40/40 PASS** · `npm run release:check` → PASS. بعدها أُصدر `v2.0.8` بالتزام واحد وطابع زمني موحّد، وتم البناء والرفع إلى GitHub.
+
+## 7) المرحلة 1 — سد المخاطر الأمنية المتبقية، مع مراجعة سورس ثانية (2026-12-20)
+بعد العودة للعمل نُفذت الإصلاحات، ثم أُجريت مراجعتان مستقلتان كشفتا خللاً حقيقياً في الإصلاحات نفسها، أُصلح قبل أي إصدار:
+
+| الخلل المكتشف | الإصلاح النهائي | الاختبار |
+|---|---|---|
+| تحويلات ffmpeg إلى شبكة خاصة لا يُعاد فحصها | وكيل محلي `src/main/ffmpeg-proxy.js` يُمرَّر عبر `-http_proxy` للتنزيلات والتسجيل؛ يتحقق من كل مضيف وقت الاتصال، بما فيه HTTPS عبر CONNECT | `test:ffmpeg-proxy` سلوكاً + `test:media` + `test:vod-download-visual` + `test:recording-visual` |
+| الوكيل يمرّر `Authorization`/`Cookie` إلى Origin آخر | شطب رؤوس البيانات الحساسة عند اختلاف المضيف، واختبار سلوكي بحقن رؤوس | `test:ffmpeg-proxy` |
+| نمط LAN يسمح بالعودة إلى عنوان خاص في كل قفزة | `initialHop` للقفزة الأولى فقط، و`guardedLookup` لكل قفزة لاحقة في `safeGet` والوكيل | `test:ssrf-lan` + `test:net-guard` |
+| فشل إنشاء الوكيل كان يؤدي إلى تشغيل ffmpeg بلا حماية (fail-open) | الفشل الآن يُعلن التنزيل/التسجيل فاشلين | فحص مصدر + `test:ffmpeg-proxy` |
+| سباق بدء تسجيلين متزامنين، وإيقاف أثناء تجهيز الوكيل | `recordingStarting` + إغلاق الوكيل عند الإيقاف + قتل العملية إن طُلب الإيقاف أثناء الإعداد | `test:manual-recording-visual` + `test:recording-visual` |
+| `promptModal` كان يُلغي وعده هو عند وجود نافذة مفتوحة | تعيين `promptResolve` بعد فتح النافذة | فحص ترتيب سلوكي في `test:source-assessment-fixes` |
+| `wake()` أثناء `await` يترك `activeId` غير متزامن ويفقد التحديث | `inFlight` مستقل عن generation + دمج الحالة مع أحدث نسخة قبل الحفظ | `test:pro` (حالة جديدة تمنع التكرار) |
+| فقدان حالة التراجع عند انقطاع الكهرباء | `fsync` للملف ثم للمجلد قبل/بعد `rename` | `test:update-guard` (عدّاد fsync + لا `.tmp`) |
+| تحذيرات أخرى: حلقات socket، خيارات DNS عند AggregateError، سقف redirect | تتبع المقابس وإغلاقها، تمرير خيارات `dns.lookup`، اختبار مستقل لسقف التحويلات | `test:net-guard` |
+
+## 8) تقييد بروتوكولات ffmpeg قبل البناء (2026-12-20)
+بناءً على طلبك، قُيّدت مسارات التنزيل والتسجيل بـ **http/https فقط**:
+- `ALLOWED_STREAM` في `net-guard.js` أصبح `['http:', 'https:']`، فأي `rtmp/rtsp/udp` يُرفض في التحقق الموحّد.
+- `downloads.js` و`main.js` يرفضان صراحةً أي مخطط غير http/https قبل إنشاء الوكيل أو تشغيل ffmpeg.
+- `validateScheduleInput()` في المجدول يقبل http/https فقط.
+- قائمة بروتوكولات ffmpeg ثبّتت على `http,https,tcp,tls,crypto` في المسارين.
+- أُضيفت اختبارات: رفض rtmp/rtsp/udp في `test:net-guard` و`test:pro`، وحقن فحص مصدر في `test:source-assessment-fixes`.
+- أُضيفت اختبارات المرحلة 1 إلى بوابة CI في `.github/workflows/release-draft.yml`.
+- أُصلح اختبار `test:pro-ipc` الذي كان حسّاساً لحد الدقيقة (حساب نافذة catch-up من طابع زمني واحد).
+
+**النتيجة النهائية:** `npm run test:all` → **41/41 PASS** على Windows · `npm run release:check` → PASS. التغييرات محلية غير ملتزمة، ولا إصدار جديد بعد.

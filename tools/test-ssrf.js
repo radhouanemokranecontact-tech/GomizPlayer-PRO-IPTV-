@@ -46,7 +46,7 @@ async function assertSafeUrl(rawUrl, opts = {}) {
   const u = new URL(String(rawUrl || ''));
   const proto = String(u.protocol || '').toLowerCase();
   const allowRecording = !!opts.allowRecordingProtocols;
-  const allowed = allowRecording ? ['http:', 'https:', 'rtmp:', 'rtmps:', 'rtsp:', 'rtsps:', 'udp:'] : ['http:', 'https:'];
+  const allowed = ['http:', 'https:'];
   if (!allowed.includes(proto)) throw new Error('URL protocol not allowed');
   if (opts.blockLocalPrivate) {
     let host = String(u.hostname || '').toLowerCase();

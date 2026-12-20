@@ -111,7 +111,7 @@ const t = (n, c, extra) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' :
     startFn: async (e) => { started.push(e.id); const f = '/rec/' + e.id + '.ts'; try { fs.mkdirSync('/rec', { recursive: true }); fs.writeFileSync(f, 'recording'); } catch (_) {} return { ok: true, path: f }; }, stopFn: async (e) => { stopped.push(e.id); } });
   const e1 = s.add({ name: 'A', url: 'http://h/a', startAt: 2000, endAt: 5000 });
   const e2 = s.add({ name: 'B', url: 'http://h/b', startAt: 3000, endAt: 6000 });
-  for (const bad of [{ url: 'file:///x', startAt: 2000, endAt: 3000 }, { url: 'http://h', startAt: 3000, endAt: 2000 }, { url: 'http://h', startAt: 1, endAt: 500 }, { url: 'http://h', startAt: 2000, endAt: 2000 + 13 * 3600e3 }]) {
+  for (const bad of [{ url: 'file:///x', startAt: 2000, endAt: 3000 }, { url: 'rtmp://h/live', startAt: 2000, endAt: 3000 }, { url: 'rtsp://h/live', startAt: 2000, endAt: 3000 }, { url: 'udp://h:1234', startAt: 2000, endAt: 3000 }, { url: 'http://h', startAt: 3000, endAt: 2000 }, { url: 'http://h', startAt: 1, endAt: 500 }, { url: 'http://h', startAt: 2000, endAt: 2000 + 13 * 3600e3 }]) {
     let threw = false; try { s.add(bad); } catch (_) { threw = true; } t('scheduler rejects ' + JSON.stringify(bad).slice(0, 50), threw);
   }
   await s.tick(); t('nothing starts early', started.length === 0);
@@ -129,6 +129,18 @@ const t = (n, c, extra) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' :
   clock = 250; await s2.tick(); alive = false; clock = 450; await s2.tick(); alive = true;
   t('early exit marks failed and frees slot', s2.list().find((x) => x.id === q1.id).error === 'stopped-early');
   clock = 460; await s2.tick(); t('next entry can start after early exit', s2.list().find((x) => x.id === q2.id).state === 'recording');
+  // wake() during an awaited start must not duplicate the action or desync activeId
+  let store3 = []; clock = 1000; let releaseStart = null; const started3 = [];
+  const s3 = new sc.Scheduler({ load: () => store3, save: (x) => { store3 = x; }, now: () => clock,
+    startFn: async (e) => { started3.push(e.id); await new Promise((r) => { releaseStart = r; }); return { ok: true, path: '/rec/' + e.id + '.ts' }; },
+    stopFn: async () => {} });
+  const e5 = s3.add({ name: 'E', url: 'http://h/e', startAt: 2000, endAt: 9000 });
+  clock = 2500;
+  const pendingTick = s3.tick();
+  await new Promise((r) => setTimeout(r, 0));
+  s3.wake(); releaseStart(); await pendingTick; await s3.tick();
+  t('wake during start does not duplicate or desync', started3.length === 1 && s3.activeId === e5.id && s3.list().find((x) => x.id === e5.id).state === 'recording', { started: started3.length, active: s3.activeId });
+
   store = [{ id: 'z', state: 'recording', endAt: 99999, startAt: 1, url: 'http://h' }]; clock = 5000; s.recoverAfterRestart();
   t('recover after restart re-queues', store[0].state === 'scheduled');
 

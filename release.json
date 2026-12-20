@@ -1,15 +1,15 @@
 {
-  "version": "2.0.8",
-  "releasedAt": "2026-11-30T02:05:08Z",
-  "releaseDate": "2026-11-30",
-  "reviewed": "2026-11-30",
-  "previousVersion": "2.0.7",
-  "releasePolicyAr": "الإصدار المستقر الحالي هو v2.0.8 (Latest)؛ يبقى v2.0.7 متاحاً كإصدار سابق.",
-  "releasePolicyEn": "Current stable release is v2.0.8 (Latest); v2.0.7 remains available as the previous release.",
-  "titleAr": "GomizPlayer PRO IPTV 2.0.8",
-  "titleEn": "GomizPlayer PRO IPTV 2.0.8",
-  "summaryAr": "إصدار Windows x64 يوحّد التاريخ والوقت، ويصلح سبب ملفات التنزيل الشبح على Windows، ويضيف اختباراً سلوكياً يمنع تراجعه، بعد أربع جولات تحقق جذري بالتطبيق الحقيقي والقنوات العامة.",
-  "summaryEn": "Windows x64 release with a unified date/time, fixing the phantom-download-file cause on Windows with a behavioral regression test, after four radical verification rounds on the real app with public channels.",
+  "version": "2.0.9",
+  "releasedAt": "2026-12-20T10:45:27Z",
+  "releaseDate": "2026-12-20",
+  "reviewed": "2026-12-20",
+  "previousVersion": "2.0.8",
+  "releasePolicyAr": "الإصدار المستقر الحالي هو v2.0.9 (Latest)؛ يبقى v2.0.8 متاحاً كإصدار سابق.",
+  "releasePolicyEn": "Current stable release is v2.0.9 (Latest); v2.0.8 remains available as the previous release.",
+  "titleAr": "GomizPlayer PRO IPTV 2.0.9",
+  "titleEn": "GomizPlayer PRO IPTV 2.0.9",
+  "summaryAr": "إصدار Windows x64 يوحّد التاريخ والوقت ويُغلق المخاطر الأمنية المتبقية: وكيل ffmpeg متحقق، حماية بيانات الدخول عبر التحويلات، سياسة LAN للقفزة الأولى فقط، وتقييد البث بـ http/https.",
+  "summaryEn": "Windows x64 release with a unified date/time that closes the remaining security gaps: a validating ffmpeg proxy, credential-safe redirects, first-hop-only LAN policy, and HTTP(S)-only stream paths.",
   "featuresAr": [
     "مصادر M3U/M3U8 وXtream والرابط المباشر؛ بث مباشر وأفلام ومسلسلات ودليل ومفضلة وبحث وسجل.",
     "تشغيل HLS وMPEG-TS/M2TS وMPEG-DASH المتوافق والوسائط الأصلية.",
@@ -48,7 +48,14 @@
     "مراجعة سورس ثانية: إصلاح nativeToken، شريط الصوت، طابور scan، حفظ صوت Multiview، تركيز النوافذ، تاريخ/وقت القفل، مصادر LAN، وتمويه بيانات الدخول.",
     "الجولة الرابعة: تحديد السبب الحقيقي لملفات التنزيل الشبح — الحذف الفوري أثناء قفل ffmpeg على Windows يفشل بخطأ EBUSY ويُبتلع دون إعادة محاولة.",
     "أقل تعديل: تأجيل حذف ملفات التنزيل النشط إلى نهاية العملية مع إعادة محاولة محدودة بعد تحرير المقبض، وإبقاء الحذف الفوري للتنزيل غير النشط بدون تراجع.",
-    "اختبار سلوكي جديد يثبت فشل الكود القديم ونجاح الإصلاح على Windows، مع إبقاء الحذف العادي للتنزيلات غير النشطة."
+    "اختبار سلوكي جديد يثبت فشل الكود القديم ونجاح الإصلاح على Windows، مع إبقاء الحذف العادي للتنزيلات غير النشطة.",
+    "مراجعة سورس إضافية بعد المرحلة 1: وكيل ffmpeg محلي يتحقق من كل مضيف عند الاتصال، بما فيه HTTPS عبر CONNECT، دون فحص DNS مسبق يسبب AggregateError.",
+    "حماية بيانات الدخول: شطب Authorization وCookie عند تحويل ffmpeg إلى مضيف آخر، ومنع fail-open عند فشل إنشاء الوكيل.",
+    "سياسة LAN: السماح بعنوان خاص للقفزة الأولى فقط في safeGet والوكيل، مع رفض العودة إلى شبكة خاصة لاحقاً.",
+    "إصلاح سباق بدء التسجيل المتزامن والإيقاف أثناء تجهيز الوكيل، و fsync للمجلد قبل حفظ حالة التراجع.",
+    "إصلاح تعليق promptModal عند وجود نافذة مفتوحة، ومنع تكرار المجدول عند wake أثناء startFn مع دمج الحالة.",
+    "تقييد التنزيل والتسجيل والمجدول ببروتوكولات http/https فقط، وإضافة الاختبارات الأمنية الجديدة إلى بوابة CI.",
+    "إصلاح اختبار catch-up الحساس لحد الدقيقة ليصبح حتمياً."
   ],
   "fixesEn": [
     "About page fully redesigned; duplicate 'Add a source' button removed; oversized icon cards without text fixed.",
@@ -68,7 +75,14 @@
     "Second source review: fixed nativeToken placement, volume slider debounce, scan busy toast, Multiview volume/focus, modal focus, PIN lockout, LAN sources and URL masking.",
     "Fourth round root cause: phantom download files — immediate unlink while ffmpeg holds the file fails with Windows EBUSY and was swallowed without retry.",
     "Minimal fix: defer deletion of active downloads until the writer finishes, with bounded retries after handle release; inactive removal stays immediate with no regression.",
-    "New behavioral test proves the old code fails and the fix passes on Windows, while preserving normal removal of inactive downloads."
+    "New behavioral test proves the old code fails and the fix passes on Windows, while preserving normal removal of inactive downloads.",
+    "Additional source review after Phase 1: a local validating ffmpeg proxy checks every host at connect time, including HTTPS CONNECT, without the DNS preflight that caused AggregateError.",
+    "Credential safety: Authorization/Cookie stripped when ffmpeg redirects to another host, and proxy setup failure now fails closed.",
+    "LAN policy: private address allowed for the first hop only in safeGet and the proxy; later return into a private network is blocked.",
+    "Fixed concurrent recording start/stop races and added directory fsync before persisting rollback state.",
+    "Fixed promptModal self-cancellation and scheduler duplicate-start on wake during startFn with state merge.",
+    "Restricted downloads, recordings and scheduler to http/https only and added the new security tests to the CI release gate.",
+    "Made the minute-boundary-sensitive catch-up test deterministic."
   ],
   "tests": [
     "test:ssrf",
@@ -110,20 +124,21 @@
     "test:manual-recording-visual",
     "test:full-app-real",
     "test:source-assessment-fixes",
-    "test:download-remove-behavior"
+    "test:download-remove-behavior",
+    "test:ffmpeg-proxy"
   ],
   "artifactsAr": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.8.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.9.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe.blockmap",
     "latest.yml (موقّع Ed25519 من CI)"
   ],
   "artifactsEn": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.8.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.8.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.9.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe.blockmap",
     "latest.yml (CI Ed25519-signed)"
   ],
-  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.8",
+  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.9",
   "runUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml"
 }

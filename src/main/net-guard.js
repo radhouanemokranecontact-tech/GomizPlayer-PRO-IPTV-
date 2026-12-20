@@ -92,7 +92,7 @@ function isMetadataHostname(hostname) {
  * and no redirect may target cloud metadata/link-local addresses. LAN mode only
  * relaxes the *initial* host, not the redirect rules.
  */
-function isRedirectAllowed(from, to, guard = 'all') {
+function isRedirectAllowed(from, to, guard = 'all', initialHop = false) {
   let a, b;
   try { a = new URL(String(from)); b = new URL(String(to)); } catch (_) { return false; }
   if (!ALLOWED_DEFAULT.includes(b.protocol)) return false;
@@ -102,7 +102,9 @@ function isRedirectAllowed(from, to, guard = 'all') {
     // Only an explicitly LAN/local source may redirect to another private host.
     // A public source may never move into a private network.
     const fromHost = String(a.hostname || '').toLowerCase().replace(/^\[|\]$/, '');
-    if ((guard === 'lan' || guard === 'none') && isPrivateOrLocalHostname(fromHost)) return true;
+    // LAN mode relaxes the *initial* host only. Later hops back into a
+    // private network must never be allowed.
+    if ((guard === 'lan' || guard === 'none') && initialHop && isPrivateOrLocalHostname(fromHost)) return true;
     return false;
   }
   return true;
@@ -122,7 +124,9 @@ function isPrivateOrLocalHostname(hostname) {
 }
 
 const ALLOWED_DEFAULT = ['http:', 'https:'];
-const ALLOWED_STREAM = ['http:', 'https:', 'rtmp:', 'rtmps:', 'rtsp:', 'rtsps:', 'udp:'];
+// Only HTTP(S) is allowed for ffmpeg paths: every hop can then be validated by
+// the loopback proxy. rtmp/rtsp/udp bypass it, so they are no longer accepted.
+const ALLOWED_STREAM = ['http:', 'https:'];
 
 /** Pre-flight check (also useful for early, friendly errors). Not sufficient on its own. */
 async function assertSafeUrl(rawUrl, opts = {}) {
@@ -150,7 +154,7 @@ function guardedLookup(hostname, options, callback) {
       // DNS may raise AggregateError when one resolver fails even though
       // another returned a usable address. Retry without `all` instead of
       // rejecting the whole connection.
-      return dns.lookup(hostname, { verbatim: true }, (err2, addr, family) => {
+      return dns.lookup(hostname, Object.assign({}, options, { verbatim: true }), (err2, addr, family) => {
         if (err2) return callback(err2);
         if (!addr || isMetadataHostname(addr) || isPrivateOrLocalHostname(addr)) return callback(blocked());
         if (options && options.all) return callback(null, [{ address: addr, family }]);
@@ -207,7 +211,8 @@ function decodeStream(res) {
 /**
  * GET with manual redirects.
  *   guard: 'all'  -> every hop must be public (connected address is validated)
- *          'none' -> no address filtering (user-chosen LAN sources)
+ *          'lan'/'none' -> the initial host may be private; later hops are
+ *                          validated as public (no address filtering bypass).
  * Returns { status, headers, stream, finalUrl } where stream is already decompressed.
  */
 function safeGet(url, opts = {}) {
@@ -229,7 +234,9 @@ function safeGet(url, opts = {}) {
       const req = mod.request(u, {
         method: 'GET',
         headers: Object.assign({ 'Accept-Encoding': 'gzip, deflate, br' }, hopHeaders),
-        lookup: guarded ? guardedLookup : (lanMode ? lanLookup : undefined),
+        // LAN relaxation applies to the first hop only. Later hops must resolve
+        // to a public address even when the origin itself was private.
+        lookup: guarded ? guardedLookup : (lanMode ? (u.origin === initialOrigin ? lanLookup : guardedLookup) : undefined),
         timeout: timeoutMs,
         signal
       }, (res) => {
@@ -241,7 +248,7 @@ function safeGet(url, opts = {}) {
           if (++hops > maxRedirects) return reject(new Error('Too many redirects'));
           let next;
           try { next = new URL(loc, u).toString(); } catch (_) { return reject(new Error('Bad redirect')); }
-          if (!isRedirectAllowed(current, next, guard)) return reject(new Error('Unsafe redirect'));
+          if (!isRedirectAllowed(current, next, guard, hops === 1)) return reject(new Error('Unsafe redirect'));
           return go(next);
         }
         resolve({ status: st, headers: res.headers, stream: decodeStream(res), finalUrl: u.toString(), raw: res });
@@ -275,5 +282,5 @@ function readLimited(stream, limit) {
 
 module.exports = {
   isPrivateIPv4, isPrivateIPv6, isPrivateOrLocalHostname, isMetadataHostname,
-  isRedirectAllowed, assertSafeUrl, guardedLookup, lanLookup, safeGet, readLimited, ALLOWED_STREAM
+  isRedirectAllowed, assertSafeUrl, guardedLookup, lanLookup, safeGet, readLimited, ALLOWED_STREAM, stripAuthHeaders
 };

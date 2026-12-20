@@ -43,12 +43,15 @@ jobs:
         shell: pwsh
         run: |
           $tests = @(
-            'test:ssrf', 'test:net-guard', 'test:hardening', 'test:pro',
+            'test:ssrf', 'test:hardening', 'test:pro',
             'test:pro-ipc', 'test:media', 'test:classification',
             'test:secrets:audit', 'test:backup', 'test:update-guard',
             'test:manifest-signature', 'test:epg-stream',
             'test:classification-parity', 'test:player-engine',
-            'test:multiview-overlay', 'test:bugfix', 'release:check'
+            'test:multiview-overlay', 'test:bugfix',
+            'test:ssrf-lan', 'test:net-guard', 'test:ffmpeg-proxy',
+            'test:download-remove-behavior', 'test:source-assessment-fixes',
+            'release:check'
           )
           foreach ($test in $tests) {
             npm run $test
