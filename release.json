@@ -1,15 +1,15 @@
 {
-  "version": "2.0.9",
-  "releasedAt": "2026-12-20T10:45:27Z",
-  "releaseDate": "2026-12-20",
-  "reviewed": "2026-12-20",
-  "previousVersion": "2.0.8",
-  "releasePolicyAr": "الإصدار المستقر الحالي هو v2.0.9 (Latest)؛ يبقى v2.0.8 متاحاً كإصدار سابق.",
-  "releasePolicyEn": "Current stable release is v2.0.9 (Latest); v2.0.8 remains available as the previous release.",
-  "titleAr": "GomizPlayer PRO IPTV 2.0.9",
-  "titleEn": "GomizPlayer PRO IPTV 2.0.9",
-  "summaryAr": "إصدار Windows x64 يوحّد التاريخ والوقت ويُغلق المخاطر الأمنية المتبقية: وكيل ffmpeg متحقق، حماية بيانات الدخول عبر التحويلات، سياسة LAN للقفزة الأولى فقط، وتقييد البث بـ http/https.",
-  "summaryEn": "Windows x64 release with a unified date/time that closes the remaining security gaps: a validating ffmpeg proxy, credential-safe redirects, first-hop-only LAN policy, and HTTP(S)-only stream paths.",
+  "version": "2.0.10",
+  "releasedAt": "2026-12-21T21:56:43Z",
+  "releaseDate": "2026-12-21",
+  "reviewed": "2026-12-21",
+  "previousVersion": "2.0.9",
+  "releasePolicyAr": "الإصدار المستقر الحالي هو v2.0.10 (Latest)؛ يبقى v2.0.9 متاحاً كإصدار سابق معيب.",
+  "releasePolicyEn": "Current stable release is v2.0.10 (Latest); v2.0.9 remains available as the previous, defective release.",
+  "titleAr": "GomizPlayer PRO IPTV 2.0.10",
+  "titleEn": "GomizPlayer PRO IPTV 2.0.10",
+  "summaryAr": "إصدار تصحيحيWindows x64 يعالج الانحدارات التي ظهرت في v2.0.9: فشل بث HLS/TLS عبر وكيل ffmpeg، ورسالة Wrong PIN بعد التعيين، وملفات التسجيل الفارغة، مع تدقيق متعدد النوافذ واختبار مزوّد IPTV حقيقي.",
+  "summaryEn": "Corrective Windows x64 release for the v2.0.9 regressions: failed HLS/TLS streams through the ffmpeg proxy, Wrong PIN right after setting it, empty recording files, plus a multi-window audit and a real IPTV provider test.",
   "featuresAr": [
     "مصادر M3U/M3U8 وXtream والرابط المباشر؛ بث مباشر وأفلام ومسلسلات ودليل ومفضلة وبحث وسجل.",
     "تشغيل HLS وMPEG-TS/M2TS وMPEG-DASH المتوافق والوسائط الأصلية.",
@@ -55,7 +55,13 @@
     "إصلاح سباق بدء التسجيل المتزامن والإيقاف أثناء تجهيز الوكيل، و fsync للمجلد قبل حفظ حالة التراجع.",
     "إصلاح تعليق promptModal عند وجود نافذة مفتوحة، ومنع تكرار المجدول عند wake أثناء startFn مع دمج الحالة.",
     "تقييد التنزيل والتسجيل والمجدول ببروتوكولات http/https فقط، وإضافة الاختبارات الأمنية الجديدة إلى بوابة CI.",
-    "إصلاح اختبار catch-up الحساس لحد الدقيقة ليصبح حتمياً."
+    "إصلاح اختبار catch-up الحساس لحد الدقيقة ليصبح حتمياً.",
+    "تصحيح انحدار v2.0.9: إضافة httpproxy إلى قائمة بروتوكولات ffmpeg حتى يعمل البث والتنزيل عبر الوكيل دون Invalid argument.",
+    "الرقابة الأبوية: إبقاء PIN المعيَّن في حقل Current PIN وتحديث الأزرار دون إعادة رسم، لإلغاء رسالة Wrong PIN عند الحفظ مباشرة.",
+    "التسجيل: إيقاف ناعم بأمر q، إغلاق الوكيل بعد خروج ffmpeg فقط، ومخرجات MP4/+faststart مع رجوع إلى MPEG-TS عند تعارض الصيغة.",
+    "اعتماد مزوّد IPTV حقيقي في الاختبارات: 4669 قناة، تشغيل Sky News Arabia، وتسجيل ملف بحجم حقيقي ظهر في Recordings.",
+    "تدقيق عسكري بثلاث نوافذ Electron متوازية غطّى كل الشاشات والإعدادات والـPIN مع 51/51 فحصاً وصور حقيقية.",
+    "تنظيف الكود الميت والمكرر وإضافة اختبارات انحدار تمنع عودة هذه الأخطاء."
   ],
   "fixesEn": [
     "About page fully redesigned; duplicate 'Add a source' button removed; oversized icon cards without text fixed.",
@@ -82,7 +88,13 @@
     "Fixed concurrent recording start/stop races and added directory fsync before persisting rollback state.",
     "Fixed promptModal self-cancellation and scheduler duplicate-start on wake during startFn with state merge.",
     "Restricted downloads, recordings and scheduler to http/https only and added the new security tests to the CI release gate.",
-    "Made the minute-boundary-sensitive catch-up test deterministic."
+    "Made the minute-boundary-sensitive catch-up test deterministic.",
+    "Fixed the v2.0.9 regression: added httpproxy to the ffmpeg protocol whitelist so proxied streams no longer fail with Invalid argument.",
+    "Parental PIN: the newly set PIN stays in Current PIN and buttons update in place, eliminating Wrong PIN on immediate save.",
+    "Recording: graceful stop with q, proxy closed only after ffmpeg exits, MP4/+faststart output with automatic MPEG-TS fallback for incompatible codecs.",
+    "Real IPTV provider adopted in tests: 4669 channels, Sky News Arabia playback and a real byte-producing recording visible in Recordings.",
+    "Military-style three-window Electron audit covering every screen, settings tab and PIN flow: 51/51 checks with real screenshots.",
+    "Removed dead/duplicated code and added regression tests preventing these failures from returning."
   ],
   "tests": [
     "test:ssrf",
@@ -125,20 +137,22 @@
     "test:full-app-real",
     "test:source-assessment-fixes",
     "test:download-remove-behavior",
-    "test:ffmpeg-proxy"
+    "test:ffmpeg-proxy",
+    "test:real-live-recording",
+    "test:real-provider-xtream"
   ],
   "artifactsAr": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.9.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.10.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe.blockmap",
     "latest.yml (موقّع Ed25519 من CI)"
   ],
   "artifactsEn": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.9.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.9.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.10.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe.blockmap",
     "latest.yml (CI Ed25519-signed)"
   ],
-  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.9",
+  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.10",
   "runUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml"
 }

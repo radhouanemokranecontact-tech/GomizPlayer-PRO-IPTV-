@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { pipeline } = require('stream/promises');
-const { safeGet, isPrivateOrLocalHostname, isMetadataHostname } = require('./net-guard');
+const { safeGet, isPrivateOrLocalHostname, isMetadataHostname, stripAuthHeaders } = require('./net-guard');
 const { createFfmpegProxy } = require('./ffmpeg-proxy');
 let ffmpegPath = null;
 try { ffmpegPath = require('ffmpeg-static'); } catch (_) { ffmpegPath = null; }
@@ -276,6 +276,35 @@ class Downloads {
       const res = await safeGet(rec.url, { headers, signal: abort.signal, guard, timeoutMs: 60000 });
       if (res.status !== 200 && res.status !== 206) { try { res.stream.destroy(); } catch (_) {} throw new Error('HTTP ' + res.status); }
 
+      const contentType = String((res.headers && res.headers['content-type']) || '').toLowerCase();
+      const body = res.stream;
+      // An extensionless/signed URL can still serve an HLS/DASH playlist.
+      // Sniff the first bytes and promote to the ffmpeg path; otherwise the
+      // playlist text was saved as an .mp4 and marked Complete (corrupt file).
+      const firstBytes = await new Promise((resolve) => {
+        let done = false;
+        let guard = null;
+        const finish = (b) => {
+          if (done) return;
+          done = true;
+          if (guard) clearTimeout(guard);
+          body.removeListener('data', onData);
+          resolve(b || Buffer.alloc(0));
+        };
+        const onData = (c) => { try { body.pause(); body.unshift(c); } catch (_) {} finish(c); };
+        body.once('data', onData);
+        body.once('end', () => finish());
+        guard = setTimeout(() => finish(), 3000);
+      });
+      const head = firstBytes.toString('utf8', 0, 512);
+      const isPlaylist = /mpegurl|dash\+xml/i.test(contentType)
+        || /^\s*#EXTM3U|^\s*#EXTM-X-TARGETDURATION|^\s*<\?xml[\s\S]{0,200}[<:]MPD/i.test(head);
+      if (isPlaylist) {
+        try { body.destroy(); } catch (_) {}
+        this.active.delete(rec.id);
+        return this.runStream(rec);
+      }
+
       const isResume = res.status === 206 && existing > 0;
       // content-length of a decoded (gzip) body is unreliable; only trust it for identity encoding
       const enc = String(res.headers['content-encoding'] || '').toLowerCase();
@@ -285,7 +314,6 @@ class Downloads {
 
       const out = fs.createWriteStream(part, { flags: isResume ? 'a' : 'w' });
       let lastSave = 0;
-      const body = res.stream;
       body.on('data', (chunk) => {
         rec.received += chunk.length;
         // F-12: stop a hostile/broken server from filling the disk.
@@ -349,7 +377,7 @@ class Downloads {
     const targetDir = rec.dir || this.dir;
     try { fs.mkdirSync(targetDir, { recursive: true }); } catch (_) {}
     const finalPath = path.join(targetDir, rec.id + '.mp4');
-    const headers = rec.headers || {};
+    let headers = rec.headers || {};
     // Stability fix: let ffmpeg handle redirects. The old preflight caused
     // DNS AggregateError failures on valid public channels. Keep only a
     // literal-hostname check (no DNS, no HTTP request).
@@ -387,6 +415,9 @@ class Downloads {
       this.persist(); this.pump();
       return;
     }
+    // HTTPS -headers sit inside the CONNECT tunnel, so the proxy cannot strip
+    // them when ffmpeg follows a cross-CDN redirect. Drop sensitive headers.
+    if (earlyScheme === 'https') headers = stripAuthHeaders(headers);
     if (earlyScheme === 'http' || earlyScheme === 'https') {
       proxy = createFfmpegProxy({ initialHost, lan: isPrivateOrLocalHostname(initialHost) });
       try { proxyUrl = await proxy.listen(); } catch (err) {
@@ -415,7 +446,10 @@ class Downloads {
       args.push('-headers', hstr);
     }
     // Restrict ffmpeg to network protocols only: a remote playlist must never pull file:, concat:, subfile:, etc.
-    const wl = 'http,https,tcp,tls,crypto';
+    // ffmpeg routes -http_proxy through its internal `httpproxy` protocol;
+    // omitting it from the whitelist makes every proxied stream fail with
+    // "Error opening input files: Invalid argument".
+    const wl = 'http,https,tcp,tls,crypto,httpproxy';
     args.push('-protocol_whitelist', wl, '-rw_timeout', '30000000');
     if (proxyUrl) args.push('-http_proxy', proxyUrl);
     // Output-side size cap: must appear after -i (ffmpeg option scoping).

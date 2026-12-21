@@ -5,7 +5,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
-const shots = path.join(root, 'docs', 'test-screenshots', 'run-3');
+const shots = path.join(root, 'docs', 'test-screenshots', 'run-4');
 fs.mkdirSync(shots, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gomiz-full-real-'));
 const userData = path.join(tmp, 'user-data');

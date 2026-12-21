@@ -33,14 +33,15 @@ const exe = path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe');
     const pinSet = await page.evaluate(() => window.api.pro.parental.get().then((r) => r.pinSet));
     console.log('PIN_SET', pinSet);
 
-    // Enable filtering with the correct PIN first; verification only applies
-    // while parental filtering is on.
+    // The PIN just set must remain usable for the next Save without retyping.
     await card.locator('.switch').first().click();
     await page.waitForTimeout(100);
-    await card.locator('input[placeholder="Current PIN"]').fill('1234');
     await card.locator('button:has-text("Save")').first().click();
     await page.waitForTimeout(150);
-    console.log('PARENTAL_ENABLED', await page.evaluate(() => window.api.pro.parental.get().then((r) => r.config.enabled)));
+    const enabled = await page.evaluate(() => window.api.pro.parental.get().then((r) => r.config.enabled));
+    const wrongPinToast = await page.evaluate(() => Array.from(document.querySelectorAll('*')).some((e) => e.children.length === 0 && /Wrong PIN/i.test(e.textContent || '')));
+    console.log('PARENTAL_ENABLED', enabled, 'WRONG_PIN_TOAST', wrongPinToast);
+    if (!enabled || wrongPinToast) throw new Error('Save right after setting PIN was rejected');
 
     for (let i = 0; i < 10; i += 1) {
       const cur = card.locator('input[placeholder="Current PIN"]');
@@ -55,7 +56,7 @@ const exe = path.join(root, 'node_modules', 'electron', 'dist', 'electron.exe');
       return nodes.map((e) => e.textContent.trim()).slice(0, 5);
     });
     console.log('VISIBLE_TOAST', JSON.stringify(toast));
-    const shot = path.join(tmp, 'pin-lock.png');
+    const shot = path.join(root, 'docs', 'test-screenshots', 'run-4', '21-parental-pin.png');
     await page.screenshot({ path: shot });
     console.log('PIN_VISUAL_SHOT', shot);
     const ok = status.locked === true && status.fails >= 10 && toast.length > 0;

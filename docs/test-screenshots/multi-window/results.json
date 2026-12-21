@@ -1,0 +1,437 @@
+{
+  "generatedAt": "2026-12-21T21:50:11.764Z",
+  "windows": [
+    "A-provider",
+    "B-ui",
+    "C-pin"
+  ],
+  "total": 51,
+  "passed": 51,
+  "failed": 0,
+  "errors": {
+    "all": [
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      }
+    ],
+    "application": []
+  },
+  "results": [
+    {
+      "win": "B-ui",
+      "name": "route home",
+      "ok": true,
+      "detail": "Welcome to GomizPlayer IPTV\n\nA fast, private player for the playlists you already own. Nothing is bundled — you stay in "
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons home",
+      "ok": true,
+      "detail": {
+        "clicked": 4
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route live",
+      "ok": true,
+      "detail": "LOCAL TIME\n22:49:22\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
+    },
+    {
+      "win": "C-pin",
+      "name": "PIN set via real UI",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "win": "C-pin",
+      "name": "save right after PIN set",
+      "ok": true,
+      "detail": {
+        "enabled": true,
+        "wrongToast": false
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons live",
+      "ok": true,
+      "detail": {
+        "clicked": 14
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route guide",
+      "ok": true,
+      "detail": "LOCAL TIME\n22:49:24\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
+    },
+    {
+      "win": "C-pin",
+      "name": "PIN lockout after 10 failures",
+      "ok": true,
+      "detail": {
+        "pinSet": true,
+        "locked": true,
+        "retryAfterMs": 4944,
+        "fails": 10
+      }
+    },
+    {
+      "win": "C-pin",
+      "name": "settings system tab",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons guide",
+      "ok": true,
+      "detail": {
+        "clicked": 11
+      }
+    },
+    {
+      "win": "C-pin",
+      "name": "downloads window renders",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "route movies",
+      "ok": true,
+      "detail": "Movies\n\n6 items\n\nAll\n▾\nDefault order\n▾\nBB\nDemo Movies\nBig Buck Bunny (HLS)\nDemo Movies\nDemo playlist\nTO\nDemo Movies\nTear"
+    },
+    {
+      "win": "A-provider",
+      "name": "xtream source added",
+      "ok": true,
+      "detail": {
+        "source": {
+          "id": "25f131b702ed92c2",
+          "name": "Nexonic Free IPTV",
+          "url": "https://nexonic-iptv.shahrukhalid.workers.dev",
+          "kind": "xtream",
+          "username": "***",
+          "headers": {},
+          "addedAt": 1797889761951,
+          "updatedAt": 1797889767260,
+          "count": 4669,
+          "hasPassword": true
+        }
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons movies",
+      "ok": true,
+      "detail": {
+        "clicked": 13
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route series",
+      "ok": true,
+      "detail": "Series\n\n4 items\n\nAll\n▾\nDefault order\n▾\nB·\nDemo Series\nBipBop · Episode 1\nDemo Series\nDemo playlist\nSC\nDemo Series\nShort "
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons series",
+      "ok": true,
+      "detail": {
+        "clicked": 8
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route favorites",
+      "ok": true,
+      "detail": "Series\n\n4 items\n\nDemo Series (4)\n▾\nCategory\n▾\nB·\nDemo Series\nBipBop · Episode 1\nDemo Series\nDemo playlist\nFS\nDemo Series"
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons favorites",
+      "ok": true,
+      "detail": {
+        "clicked": 7
+      }
+    },
+    {
+      "win": "A-provider",
+      "name": "real provider channels loaded",
+      "ok": true,
+      "detail": {
+        "sources": 1,
+        "items": 4669,
+        "live": 4669
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route search",
+      "ok": true,
+      "detail": "Search\n\nRecent searches\n\nSearch\n\nSearch channels, movies, series…"
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons search",
+      "ok": true,
+      "detail": {
+        "clicked": 0
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route history",
+      "ok": true,
+      "detail": "LOCAL TIME\n22:49:30\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
+    },
+    {
+      "win": "A-provider",
+      "name": "real channel selected",
+      "ok": true,
+      "detail": "Sky News Arabia"
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons history",
+      "ok": true,
+      "detail": {
+        "clicked": 11
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route recordings",
+      "ok": true,
+      "detail": "Recordings\n\n0 items\n\nNothing here yet\n\nNo recordings yet"
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons recordings",
+      "ok": true,
+      "detail": {
+        "clicked": 0
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route downloads",
+      "ok": true,
+      "detail": "Downloads\n\n0 items\n\nData folder\nNothing here yet\n\nStreams (HLS/DASH) cannot be downloaded. Pick a file source."
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons downloads",
+      "ok": true,
+      "detail": {
+        "clicked": 1
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route multiview",
+      "ok": true,
+      "detail": "Downloads\n\n0 items\n\nData folder\nNothing here yet\n\nStreams (HLS/DASH) cannot be downloaded. Pick a file source."
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons multiview",
+      "ok": true,
+      "detail": {
+        "clicked": 1
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route pro",
+      "ok": true,
+      "detail": "GomizPlayer PRO\n\nTools to keep your channels clean, reliable and safe\n\nLibrary Doctor\n\nTests every live channel and tell"
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons pro",
+      "ok": true,
+      "detail": {
+        "clicked": 4
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route sources",
+      "ok": true,
+      "detail": "Sources\n\nYour own player. Your own sources.\n\nImport local file\nAdd source\nSources\n1\nDemo playlist\nM3U / M3U8 playlist · "
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons sources",
+      "ok": true,
+      "detail": {
+        "clicked": 5
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "route settings",
+      "ok": true,
+      "detail": "‹ Back\nSettings\n\nLanguage, theme, appearance and account preferences / اللغة والمظهر والتفضيلات\n\nGeneral\nHome screen\nPla"
+    },
+    {
+      "win": "A-provider",
+      "name": "provider live playback",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "live": true,
+        "name": "Sky News Arabia",
+        "error": false
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "safe buttons settings",
+      "ok": true,
+      "detail": {
+        "clicked": 14
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "modal closed before settings",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "settings menu present",
+      "ok": true,
+      "detail": 7
+    },
+    {
+      "win": "B-ui",
+      "name": "settings tab General",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "settings tab Home screen",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "settings tab Player",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "A-provider",
+      "name": "provider recording started",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "path": "C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-mw-A-provider-Ehm4MZ\\recordings\\Audit Provider_2026-12-21T21-49-36-296Z.mp4",
+        "target": {
+          "url": "https://nexonic-iptv.shahrukhalid.workers.dev/live/nexonic/free/982871481.m3u8",
+          "name": "Audit Provider",
+          "headers": {},
+          "key": "1048a53c63334dbb017bd2d1aae292791234986a"
+        }
+      }
+    },
+    {
+      "win": "B-ui",
+      "name": "settings tab Subtitles",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "settings tab Storage",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "settings tab System",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "settings tab About",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "B-ui",
+      "name": "language toggle ar",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "A-provider",
+      "name": "provider recording file visible",
+      "ok": true,
+      "detail": {
+        "stopped": true,
+        "size": 262192,
+        "list": [
+          {
+            "name": "Audit Provider_2026-12-21T21-49-36-296Z.mp4",
+            "path": "C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-mw-A-provider-Ehm4MZ\\recordings\\Audit Provider_2026-12-21T21-49-36-296Z.mp4",
+            "size": 378932,
+            "mtime": 1797889810769.6338
+          }
+        ]
+      }
+    },
+    {
+      "win": "A-provider",
+      "name": "recordings page shows file",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "win": "ALL",
+      "name": "application JS errors",
+      "ok": true,
+      "detail": []
+    }
+  ]
+}

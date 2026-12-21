@@ -54,6 +54,11 @@ function createFfmpegProxy(opts = {}) {
 
   const sockets = new Set();
   const track = (s) => { if (!s) return; sockets.add(s); s.on('close', () => sockets.delete(s)); };
+  // Remember the origin of the first hop (HTTP request or HTTPS CONNECT).
+  // Comparing only the hostname (old behaviour) forwarded credentials across
+  // scheme/port changes on the same host — a real auth-leak regression.
+  let firstOrigin = null;
+  const noteOrigin = (o) => { if (!firstOrigin) firstOrigin = o; };
 
   const server = http.createServer((req, res) => {
     let target;
@@ -63,9 +68,10 @@ function createFfmpegProxy(opts = {}) {
     const lookup = lookupFor(targetHost);
     if (!lookup) { res.writeHead(403); res.end(); return; }
     // FFmpeg re-sends -headers on every redirect. Never forward credentials to
-    // a different origin (same rule as net-guard.safeGet).
+    // a different origin (same rule as net-guard.safeGet: scheme+host+port).
     const hopHeaders = cleanHeaders(req.headers);
-    const outgoingHeaders = targetHost === initialHost ? hopHeaders : stripAuthHeaders(hopHeaders);
+    noteOrigin(target.origin);
+    const outgoingHeaders = target.origin === firstOrigin ? hopHeaders : stripAuthHeaders(hopHeaders);
     const mod = target.protocol === 'https:' ? require('https') : http;
     const upstream = mod.request(target, { method: req.method, headers: outgoingHeaders, lookup }, (ur) => {
       res.writeHead(ur.statusCode || 502, ur.headers);
@@ -87,6 +93,11 @@ function createFfmpegProxy(opts = {}) {
     } catch (_) { client.end(FORBIDDEN); return; }
     const lookup = lookupFor(host);
     if (!lookup) { client.end(FORBIDDEN); return; }
+    noteOrigin('https://' + host + (port === 443 ? '' : ':' + port));
+    // -headers travel inside the TLS tunnel, so this proxy cannot strip them
+    // on HTTPS redirects. The caller must omit sensitive headers for HTTPS
+    // streams (see main.js/downloads.js); different CDN hosts are still
+    // allowed for real fMP4 playlists (segments live on other origins).
     const upstream = net.connect({ host, port, lookup }, () => {
       client.write('HTTP/1.1 200 Connection Established\r\n\r\n');
       if (head && head.length) upstream.write(head);

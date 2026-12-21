@@ -217,23 +217,41 @@ function render(view, c) {
       setTimeout(() => { [newPin, curPin].forEach((f) => { f.disabled = false; }); }, ms + 100);
     };
     pinRow.appendChild(newPin);
-    pinRow.appendChild(makeButton(hasPin ? tr('change_pin') : tr('set_pin'), { cls: 'btn btn-ghost', onClick: async () => {
-      const res = await api.parental.setPin({ pin: newPin.value, currentPin: curPin.value });
-      newPin.value = ''; curPin.value = '';
-      if (!res || !res.ok) { if (res && res.locked) lockUI(res.retryAfterMs); return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : tr('error'), 'err'); }
+    const setPinBtn = makeButton(hasPin ? tr('change_pin') : tr('set_pin'), { cls: 'btn btn-ghost', onClick: async () => {
+      const value = newPin.value.trim();
+      const res = await api.parental.setPin({ pin: value, currentPin: curPin.value });
+      newPin.value = '';
+      if (!res || !res.ok) {
+        // Keep the current-PIN entry on failure so the user can retry it.
+        if (res && res.locked) lockUI(res.retryAfterMs);
+        return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : tr('error'), 'err');
+      }
+      // The PIN just saved is the current one. Keep it in the field instead of
+      // re-rendering: otherwise the next Save is rejected as "Wrong PIN".
+      hasPin = !!value;
+      curPin.value = value;
+      curField.hidden = !hasPin;
+      setPinBtn.textContent = hasPin ? tr('change_pin') : tr('set_pin');
+      if (hasPin && !clearBtn) { clearBtn = makeButton(tr('clear_pin'), { cls: 'btn btn-ghost', onClick: clearPin }); pinRow.appendChild(clearBtn); }
+      if (!hasPin && clearBtn) clearBtn.hidden = true;
       toast(tr('pin_saved'), 'ok');
-      if (alive()) { pbox.innerHTML = ''; c.render(); }
-    } }));
-    if (hasPin) pinRow.appendChild(makeButton(tr('clear_pin'), { cls: 'btn btn-ghost', onClick: async () => {
+    } });
+    pinRow.appendChild(setPinBtn);
+    let clearBtn = null;
+    const clearPin = async () => {
       const res = await api.parental.setPin({ pin: '', currentPin: curPin.value });
       if (!res || !res.ok) { if (res && res.locked) lockUI(res.retryAfterMs); return toast(res && res.error === 'pin' ? (res.locked ? tr('pin_locked') : tr('wrong_pin')) : tr('error'), 'err'); }
+      hasPin = false; curPin.value = ''; curField.hidden = true;
+      if (clearBtn) clearBtn.hidden = true;
+      setPinBtn.textContent = tr('set_pin');
       toast(tr('pin_cleared'), 'ok');
-      if (alive()) { pbox.innerHTML = ''; c.render(); }
-    } }));
+    };
+    if (hasPin) { clearBtn = makeButton(tr('clear_pin'), { cls: 'btn btn-ghost', onClick: clearPin }); pinRow.appendChild(clearBtn); }
     pbox.appendChild(pinRow);
 
     const rr = row();
-    if (hasPin) rr.appendChild(curField);
+    curField.hidden = !hasPin;
+    rr.appendChild(curField);
     rr.appendChild(makeButton(tr('save'), { cls: 'btn btn-primary', onClick: async () => {
       const res = await api.parental.set({ enabled, useDefaults: useDef, keywords: csv(kw.value), lockedGroups: csv(gr.value), pin: curPin.value });
       curPin.value = '';

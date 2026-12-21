@@ -189,7 +189,7 @@ function register(deps) {
       return { ok: true, entry };
     } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
   }));
-  ipcMain.handle('pro:sched:remove', guard(({ id }) => ({ ok: sched.remove(String(id || '')) })));
+  ipcMain.handle('pro:sched:remove', guard(async ({ id }) => ({ ok: await sched.remove(String(id || '')) })));
   sched.recoverAfterRestart();
   sched.start();
 

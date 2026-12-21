@@ -55,7 +55,7 @@ const t = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' :
     await page.waitForTimeout(300);
     const text = await page.evaluate(() => document.getElementById('view').innerText);
     t('Downloads page shows the movie', /Movie Test/.test(text) && /Complete/i.test(text), text.slice(0, 160));
-    const shot = path.join(tmp, 'vod-complete.png');
+    const shot = path.join(root, 'docs', 'test-screenshots', 'run-4', '20-vod-complete.png');
     await page.screenshot({ path: shot });
     console.log('VOD_SHOT', shot);
   } catch (e) { t('visual harness', false, e.message); }

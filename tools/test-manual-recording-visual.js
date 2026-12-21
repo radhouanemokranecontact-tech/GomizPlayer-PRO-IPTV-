@@ -67,7 +67,7 @@ const t = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' :
     await page.waitForTimeout(400);
     const text = await page.evaluate(() => document.getElementById('view').innerText);
     t('Recordings page shows the file', /Manual Channel/.test(text), text.slice(0, 160));
-    const shot = path.join(tmp, 'manual-recording.png');
+    const shot = path.join(root, 'docs', 'test-screenshots', 'run-4', '19-manual-recording.png');
     await page.screenshot({ path: shot });
     console.log('MANUAL_REC_SHOT', shot);
   } catch (e) { t('visual harness', false, e.message); }

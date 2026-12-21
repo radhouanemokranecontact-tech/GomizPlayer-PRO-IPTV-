@@ -3,6 +3,10 @@
 // it really connects through the loopback proxy to a local target server.
 const http = require('http');
 const net = require('net');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn, spawnSync } = require('child_process');
 const root = require('path').resolve(__dirname, '..');
 const { createFfmpegProxy } = require(root + '/src/main/ffmpeg-proxy');
 let failed = 0;
@@ -65,14 +69,56 @@ const connectViaProxy = (proxyUrl, host, port) => new Promise((resolve) => {
     if (opts && opts.all) return process.nextTick(() => cb(null, [{ address: '127.0.0.1', family: 4 }]));
     return process.nextTick(() => cb(null, '127.0.0.1', 4));
   };
+  let lastHeaders2 = {};
+  const target2 = http.createServer((q, res) => { lastHeaders2 = q.headers; res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); });
+  const targetPort2 = await listen(target2);
   const cross = createFfmpegProxy({ initialHost: 'a.example', lan: false });
   const crossUrl = await cross.listen();
-  const st4 = await viaProxy(crossUrl, `http://b.example:${targetPort}/h`, { Authorization: 'Bearer secret', Cookie: 'sid=1', 'X-Keep': 'yes' });
-  t('cross-origin request reaches target', st4 === 200, st4);
-  t('auth/cookie headers stripped on cross-origin hop', !lastHeaders.authorization && !lastHeaders.cookie, lastHeaders);
-  t('non-sensitive headers preserved', lastHeaders['x-keep'] === 'yes', lastHeaders['x-keep']);
+  const hdrs = { Authorization: 'Bearer secret', Cookie: 'sid=1', 'X-Keep': 'yes', 'X-Auth': 'leak' };
+  const st4 = await viaProxy(crossUrl, `http://a.example:${targetPort}/first`, hdrs);
+  t('initial same-origin request reaches target', st4 === 200, st4);
+  t('same-origin headers preserved', !!lastHeaders.authorization && lastHeaders['x-keep'] === 'yes', lastHeaders);
+  const st5 = await viaProxy(crossUrl, `http://b.example:${targetPort2}/second`, hdrs);
+  t('cross-origin request reaches target', st5 === 200, st5);
+  t('auth/cookie stripped on cross-origin hop', !lastHeaders2.authorization && !lastHeaders2.cookie && !lastHeaders2['x-auth'], lastHeaders2);
+  const st6 = await viaProxy(crossUrl, `http://a.example:${targetPort2}/third`, hdrs);
+  t('same host + different port strips auth (origin-aware)', st6 === 200 && !lastHeaders2.authorization, { status: st6, headers: lastHeaders2 });
+  t('non-sensitive headers preserved', lastHeaders2['x-keep'] === 'yes', lastHeaders2['x-keep']);
   cross.close();
+  await close(target2);
   netGuard.guardedLookup = realGuardedLookup;
+
+  // Regression guard for the v2.0.9 failure: ffmpeg needs its internal
+  // `httpproxy` protocol in -protocol_whitelist whenever -http_proxy is used.
+  const dlSrc = fs.readFileSync(path.join(root, 'src', 'main', 'downloads.js'), 'utf8');
+  const mainSrc = fs.readFileSync(path.join(root, 'src', 'main', 'main.js'), 'utf8');
+  const wlDl = (/const wl = '([^']+)'/.exec(dlSrc) || [])[1] || '';
+  const wlMain = (/const whitelist = '([^']+)'/.exec(mainSrc) || [])[1] || '';
+  t('source whitelists include httpproxy', /httpproxy/.test(wlDl) && /httpproxy/.test(wlMain), { wlDl, wlMain });
+  t('HTTPS ffmpeg headers stripped before tunnelling',
+    /scheme === 'https'\) headers = stripAuthHeaders\(headers\)/.test(mainSrc)
+    && /earlyScheme === 'https'\) headers = stripAuthHeaders\(headers\)/.test(dlSrc));
+  t('recording proxy closed per attempt (no cross-recording race)', /closeMyProxy\(\)/.test(mainSrc));
+
+  const ffmpegBin = require(path.join(root, 'node_modules', 'ffmpeg-static'));
+  // A single low-bitrate variant: the master playlist opens many variant
+  // segments and can legitimately exceed the test window.
+  const httpsUrl = 'https://test-streams.mux.dev/x36xhzz/url_2/193039199_mp4_h264_aac_ld_7.m3u8';
+  const realProxy = createFfmpegProxy({ initialHost: 'test-streams.mux.dev', lan: false });
+  const realProxyUrl = await realProxy.listen();
+  const runFfmpeg = (whitelist) => new Promise((resolve) => {
+    const p = spawn(ffmpegBin, ['-y', '-nostdin', '-loglevel', 'error', '-protocol_whitelist', whitelist, '-rw_timeout', '10000000',
+      '-http_proxy', realProxyUrl, '-i', httpsUrl, '-t', '1', '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    p.stderr.on('data', (d) => { err += d.toString(); });
+    const timer = setTimeout(() => { try { p.kill('SIGKILL'); } catch (_) {} }, 45000);
+    p.on('exit', (code, sig) => { clearTimeout(timer); resolve({ code, sig, err }); });
+  });
+  const badWl = await runFfmpeg(wlDl.replace(',httpproxy', ''));
+  t('whitelist without httpproxy reproduces Invalid argument', badWl.code !== 0 && /Invalid argument|httpproxy/i.test(badWl.err), { code: badWl.code, err: badWl.err.slice(-200) });
+  const goodWl = await runFfmpeg(wlDl);
+  t('real HTTPS ffmpeg works through proxy with source whitelist', goodWl.code === 0 && !/Invalid argument|httpproxy/i.test(goodWl.err), { code: goodWl.code, sig: goodWl.sig, err: goodWl.err.slice(-200) });
+  realProxy.close();
 
   await close(target);
   console.log(failed ? 'FFMPEG_PROXY_TESTS FAILED (' + failed + ')' : 'ALL FFMPEG PROXY TESTS PASSED');

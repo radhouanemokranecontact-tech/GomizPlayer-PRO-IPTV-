@@ -1,10 +1,10 @@
-# تقرير الإصلاح والتحقق — GomizPlayer PRO IPTV 2.0.9
+# تقرير الإصلاح والتحقق — GomizPlayer PRO IPTV 2.0.10
 
-**الإصدار:** 2.0.9 · **تاريخ الإصدار الموحّد:** 2026-12-20T10:45:27Z · **الحالة:** هذا هو التقرير الحالي الوحيد. تُؤرشف تقارير الإصدارات السابقة في `docs/archive/reports/` ولا تُترك في الموقع الحالي.
+**الإصدار:** 2.0.10 · **تاريخ الإصدار الموحّد:** 2026-12-21T21:56:43Z · **الحالة:** هذا هو التقرير الحالي الوحيد. تُؤرشف تقارير الإصدارات السابقة في `docs/archive/reports/` ولا تُترك في الموقع الحالي.
 
 ## ملخص
 
-إصدار Windows x64 يوحّد التاريخ والوقت ويُغلق المخاطر الأمنية المتبقية: وكيل ffmpeg متحقق، حماية بيانات الدخول عبر التحويلات، سياسة LAN للقفزة الأولى فقط، وتقييد البث بـ http/https.
+إصدار تصحيحيWindows x64 يعالج الانحدارات التي ظهرت في v2.0.9: فشل بث HLS/TLS عبر وكيل ffmpeg، ورسالة Wrong PIN بعد التعيين، وملفات التسجيل الفارغة، مع تدقيق متعدد النوافذ واختبار مزوّد IPTV حقيقي.
 
 ### الميزات
 
@@ -44,71 +44,79 @@
 - إصلاح تعليق promptModal عند وجود نافذة مفتوحة، ومنع تكرار المجدول عند wake أثناء startFn مع دمج الحالة.
 - تقييد التنزيل والتسجيل والمجدول ببروتوكولات http/https فقط، وإضافة الاختبارات الأمنية الجديدة إلى بوابة CI.
 - إصلاح اختبار catch-up الحساس لحد الدقيقة ليصبح حتمياً.
+- تصحيح انحدار v2.0.9: إضافة httpproxy إلى قائمة بروتوكولات ffmpeg حتى يعمل البث والتنزيل عبر الوكيل دون Invalid argument.
+- الرقابة الأبوية: إبقاء PIN المعيَّن في حقل Current PIN وتحديث الأزرار دون إعادة رسم، لإلغاء رسالة Wrong PIN عند الحفظ مباشرة.
+- التسجيل: إيقاف ناعم بأمر q، إغلاق الوكيل بعد خروج ffmpeg فقط، ومخرجات MP4/+faststart مع رجوع إلى MPEG-TS عند تعارض الصيغة.
+- اعتماد مزوّد IPTV حقيقي في الاختبارات: 4669 قناة، تشغيل Sky News Arabia، وتسجيل ملف بحجم حقيقي ظهر في Recordings.
+- تدقيق عسكري بثلاث نوافذ Electron متوازية غطّى كل الشاشات والإعدادات والـPIN مع 51/51 فحصاً وصور حقيقية.
+- تنظيف الكود الميت والمكرر وإضافة اختبارات انحدار تمنع عودة هذه الأخطاء.
 
 ## نتائج الاختبار (مصدر واحد: `docs/test-results.json`)
 
 | الاختبار | النتيجة | المدة |
 |---|---|---|
-| test:ssrf | PASS | 480 ms |
+| test:ssrf | PASS | 408 ms |
 | test:classification | PASS | 366 ms |
-| test:secrets:audit | PASS | 368 ms |
-| test:backup | PASS | 371 ms |
-| test:update-guard | PASS | 383 ms |
-| test:manifest-signature | PASS | 395 ms |
-| test:epg-stream | PASS | 382 ms |
-| test:classification-parity | PASS | 391 ms |
-| test:net-guard | PASS | 422 ms |
-| test:hardening | PASS | 983 ms |
-| test:pro | PASS | 1622 ms |
-| test:pro-ipc | PASS | 4767 ms |
-| test:media | PASS | 1693 ms |
-| test:player-engine | PASS | 366 ms |
-| test:multiview-overlay | PASS | 364 ms |
-| test:bugfix | PASS | 374 ms |
-| test:secrets | PASS | 538 ms |
-| test:ui | PASS | 21523 ms |
-| smoke | PASS | 17708 ms |
-| test:navigation | PASS | 3963 ms |
-| test:scheduled-recording | PASS | 45382 ms |
-| test:sidebar | PASS | 1406 ms |
-| test:download-progress | PASS | 2912 ms |
-| test:update-button | PASS | 2226 ms |
-| test:pin-rate-limit | PASS | 903 ms |
-| test:pin-visual | PASS | 3479 ms |
-| test:ssrf-lan | PASS | 395 ms |
-| test:ssrf-visual | PASS | 1385 ms |
-| test:recording-integrity | PASS | 370 ms |
-| test:recording-visual | PASS | 9614 ms |
-| test:audio-delay | PASS | 360 ms |
-| test:visual-regression | PASS | 2543 ms |
-| test:release-compliance | PASS | 368 ms |
-| test:resource-limits | PASS | 557 ms |
-| test:privacy-visual | PASS | 1473 ms |
-| test:vod-download-visual | PASS | 1982 ms |
-| test:manual-recording-visual | PASS | 8049 ms |
-| test:full-app-real | PASS | 33814 ms |
-| test:source-assessment-fixes | PASS | 387 ms |
-| test:download-remove-behavior | PASS | 3665 ms |
-| test:ffmpeg-proxy | PASS | 3401 ms |
+| test:secrets:audit | PASS | 352 ms |
+| test:backup | PASS | 359 ms |
+| test:update-guard | PASS | 368 ms |
+| test:manifest-signature | PASS | 374 ms |
+| test:epg-stream | PASS | 367 ms |
+| test:classification-parity | PASS | 357 ms |
+| test:net-guard | PASS | 410 ms |
+| test:hardening | PASS | 939 ms |
+| test:pro | PASS | 1619 ms |
+| test:pro-ipc | PASS | 4709 ms |
+| test:media | PASS | 1632 ms |
+| test:player-engine | PASS | 355 ms |
+| test:multiview-overlay | PASS | 355 ms |
+| test:bugfix | PASS | 367 ms |
+| test:secrets | PASS | 519 ms |
+| test:ui | PASS | 21518 ms |
+| smoke | PASS | 17664 ms |
+| test:navigation | PASS | 3810 ms |
+| test:scheduled-recording | PASS | 45311 ms |
+| test:sidebar | PASS | 1365 ms |
+| test:download-progress | PASS | 2909 ms |
+| test:update-button | PASS | 2242 ms |
+| test:pin-rate-limit | PASS | 899 ms |
+| test:pin-visual | PASS | 3557 ms |
+| test:ssrf-lan | PASS | 368 ms |
+| test:ssrf-visual | PASS | 1360 ms |
+| test:recording-integrity | PASS | 367 ms |
+| test:recording-visual | PASS | 9504 ms |
+| test:audio-delay | PASS | 364 ms |
+| test:visual-regression | PASS | 2528 ms |
+| test:release-compliance | PASS | 363 ms |
+| test:resource-limits | PASS | 550 ms |
+| test:privacy-visual | PASS | 1484 ms |
+| test:vod-download-visual | PASS | 1934 ms |
+| test:manual-recording-visual | PASS | 8180 ms |
+| test:full-app-real | PASS | 33931 ms |
+| test:source-assessment-fixes | PASS | 377 ms |
+| test:download-remove-behavior | PASS | 3766 ms |
+| test:ffmpeg-proxy | PASS | 3433 ms |
+| test:real-live-recording | PASS | 6556 ms |
+| test:real-provider-xtream | PASS | 42842 ms |
 
-**المجموع:** 41/41 ناجح. وقت التوليد: 2026-12-20T10:50:05.936Z.
+**المجموع:** 43/43 ناجح. وقت التوليد: 2026-12-21T22:02:15.392Z.
 
 ## النشر
 
 - سير CI: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml
-- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.9
-- الإصدار المستقر الحالي هو v2.0.9 (Latest)؛ يبقى v2.0.8 متاحاً كإصدار سابق.
+- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.10
+- الإصدار المستقر الحالي هو v2.0.10 (Latest)؛ يبقى v2.0.9 متاحاً كإصدار سابق معيب.
 
 ## الارتباط بالمصدر
 
-- نسخة الحزمة: `package.json` = 2.0.9
+- نسخة الحزمة: `package.json` = 2.0.10
 - ملف الإصدار: `release.json`
-- بصمة مجلد `src/`: `fbbbec2794b4e12c9bbcf3a182017a4223f1f349531089ad92a07c715a7aa170`
+- بصمة مجلد `src/`: `e6b02446bea251304c9235fd79aaf135e80173748b7cb25751b2b89f854f84bc`
 - حالة الإصدار وبيانات الاختبار: `docs/RELEASE_STATE.json` و`docs/test-results.json`
 
 ## English
 
-Windows x64 release with a unified date/time that closes the remaining security gaps: a validating ffmpeg proxy, credential-safe redirects, first-hop-only LAN policy, and HTTP(S)-only stream paths.
+Corrective Windows x64 release for the v2.0.9 regressions: failed HLS/TLS streams through the ffmpeg proxy, Wrong PIN right after setting it, empty recording files, plus a multi-window audit and a real IPTV provider test.
 
 ### Features
 
@@ -148,5 +156,11 @@ Windows x64 release with a unified date/time that closes the remaining security 
 - Fixed promptModal self-cancellation and scheduler duplicate-start on wake during startFn with state merge.
 - Restricted downloads, recordings and scheduler to http/https only and added the new security tests to the CI release gate.
 - Made the minute-boundary-sensitive catch-up test deterministic.
+- Fixed the v2.0.9 regression: added httpproxy to the ffmpeg protocol whitelist so proxied streams no longer fail with Invalid argument.
+- Parental PIN: the newly set PIN stays in Current PIN and buttons update in place, eliminating Wrong PIN on immediate save.
+- Recording: graceful stop with q, proxy closed only after ffmpeg exits, MP4/+faststart output with automatic MPEG-TS fallback for incompatible codecs.
+- Real IPTV provider adopted in tests: 4669 channels, Sky News Arabia playback and a real byte-producing recording visible in Recordings.
+- Military-style three-window Electron audit covering every screen, settings tab and PIN flow: 51/51 checks with real screenshots.
+- Removed dead/duplicated code and added regression tests preventing these failures from returning.
 
-All 41 declared tests passed. Previous reports are archived, never left as current.
+All 43 declared tests passed. Previous reports are archived, never left as current.

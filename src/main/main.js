@@ -27,7 +27,7 @@ function isPathInsideDir(targetPath, dirPath) {
   } catch (_) { return false; }
 }
 
-const { assertSafeUrl, safeGet, readLimited, isPrivateOrLocalHostname, isMetadataHostname } = require('./net-guard');
+const { assertSafeUrl, safeGet, readLimited, isPrivateOrLocalHostname, isMetadataHostname, stripAuthHeaders } = require('./net-guard');
 
 function safeName(value) {
   let s = String(value || 'recording');
@@ -2211,7 +2211,9 @@ function recordingsDirPath() {
 async function stopRecordingInternal() {
   const proc = recordingProc;
   const prevPath = recordingPath;
-  if (recordingProxy) { recordingProxy.close(); recordingProxy = null; recordingStopRequested = true; }
+  // Do NOT close the proxy here: ffmpeg still needs it to flush the output.
+  // onEnd() closes it after the process actually exits.
+  recordingStopRequested = true;
   if (!proc) {
     const had = !!recordingPath || !!recordingTarget;
     recordingProc = null;
@@ -2222,14 +2224,15 @@ async function stopRecordingInternal() {
   recordingProc = null;
   recordingPath = null;
   recordingTarget = null;
-  recordingStopRequested = true;
-  if (recordingProxy) { try { recordingProxy.close(); } catch (_) {} recordingProxy = null; }
   await new Promise((resolve) => {
     let done = false;
     const finish = () => { if (done) return; done = true; resolve(); };
     try { proc.once('exit', finish); proc.once('error', finish); } catch (_) {}
-    try { proc.kill('SIGINT'); } catch (_) { try { proc.kill(); } catch (__) {} }
-    setTimeout(finish, 1500);
+    // SIGINT alone can terminate ffmpeg before it flushes the MPEG-TS buffer
+    // on Windows, leaving a 0-byte file that never appears in Recordings.
+    try { if (proc.stdin && !proc.stdin.destroyed) { proc.stdin.write('q\n'); proc.stdin.end(); } } catch (_) {}
+    setTimeout(() => { try { if (!proc.killed) proc.kill('SIGINT'); } catch (_) {} }, 8000);
+    setTimeout(() => { try { proc.kill('SIGKILL'); } catch (_) {} finish(); }, 15000);
   });
   return { ok: true, path: prevPath };
 }
@@ -2260,7 +2263,7 @@ async function startRecordingCoreInner(payload, opts = {}) {
         return { error: 'local/private recording URL blocked' };
       }
     } catch (_) { return { error: 'invalid url' }; }
-    const headers = (payload && payload.headers) || {};
+    let headers = (payload && payload.headers) || {};
     const name = (payload && payload.name) || 'channel';
     const key = (payload && payload.key) || '';
     const target = { url: String(url), name: String(name), headers, key: String(key || '') };
@@ -2273,7 +2276,7 @@ async function startRecordingCoreInner(payload, opts = {}) {
     const recDir = recordingsDirPath();
     try { fs.mkdirSync(recDir, { recursive: true }); } catch (_) {}
     const ts = new Date().toISOString().replace(/[:.]/g, '-');
-    const outPath = path.join(recDir, safeName(name) + '_' + ts + '.ts');
+    const outPath = path.join(recDir, safeName(name) + '_' + ts + '.mp4');
     if (!isPathInsideDir(outPath, recDir)) return { error: 'invalid output path' };
     let ffmpegPath;
     try { ffmpegPath = require('ffmpeg-static'); } catch (_) { ffmpegPath = null; }
@@ -2289,84 +2292,134 @@ async function startRecordingCoreInner(payload, opts = {}) {
     // Scheme-specific whitelist: a remote playlist must never make ffmpeg read file:/concat:/subfile: or hop to other protocols.
     const scheme = (() => { try { return new URL(String(url)).protocol.replace(':', ''); } catch (_) { return ''; } })();
     if (scheme !== 'http' && scheme !== 'https') return { error: 'Only http/https streams are supported' };
-    const whitelist = 'http,https,tcp,tls,crypto';
+    // HTTPS -headers are inside the CONNECT tunnel: the validating proxy cannot
+    // strip them on cross-CDN redirects. Fail closed for those streams.
+    if (scheme === 'https') headers = stripAuthHeaders(headers);
+    const whitelist = 'http,https,tcp,tls,crypto,httpproxy';
     let proxyUrl = '';
-    if (scheme === 'http' || scheme === 'https') {
-      recordingProxy = createFfmpegProxy({ initialHost, lan: isPrivateOrLocalHostname(initialHost) });
-      try { proxyUrl = await recordingProxy.listen(); } catch (err) {
-        recordingProxy.close(); recordingProxy = null;
+    let myProxy = null;
+    let proxyClosed = false;
+    // Each ffmpeg attempt owns a fresh proxy: closing one attempt's proxy must
+    // never break a retry (TS fallback) or a newly started recording.
+    const makeProxy = async () => {
+      proxyClosed = false;
+      if (scheme !== 'http' && scheme !== 'https') return;
+      myProxy = recordingProxy = createFfmpegProxy({ initialHost, lan: isPrivateOrLocalHostname(initialHost) });
+      try { proxyUrl = await myProxy.listen(); }
+      catch (err) {
+        myProxy.close();
+        if (recordingProxy === myProxy) recordingProxy = null;
+        myProxy = null;
+        throw err;
+      }
+    };
+    try { await makeProxy(); } catch (err) {
+      return { error: 'Could not start validated proxy: ' + (err && err.message ? err.message : String(err)) };
+    }
+    // Keep stdin open so a stop can send `q` and let ffmpeg flush the output.
+    // MP4/+faststart flushes fMP4 HLS, but some IPTV codecs (mpeg2video/ac3)
+    // cannot be copied into MP4 — retry with MPEG-TS for those streams.
+    const buildArgs = (outFile, container) => {
+      const a = ['-y', '-protocol_whitelist', whitelist, '-rw_timeout', '30000000'];
+      if (proxyUrl) a.push('-http_proxy', proxyUrl);
+      a.push('-i', streamUrl);
+      if (headers && typeof headers === 'object' && Object.keys(headers).length) {
+        // ffmpeg requires each header line to end with CRLF (joining with '' produced one malformed line)
+        const pairs = Object.entries(headers)
+          .map(([k, v]) => [sanitizeFfmpegHeaderValue(k).replace(/[:\s]+/g, '-'), sanitizeFfmpegHeaderValue(v)])
+          .filter(([k, v]) => k && v)
+          .map(([k, v]) => k + ': ' + v + '\r\n');
+        if (pairs.length) a.unshift('-headers', pairs.join(''));
+      }
+      a.push('-c', 'copy');
+      if (container === 'ts') a.push('-f', 'mpegts', outFile);
+      else a.push('-movflags', '+faststart', outFile);
+      return a;
+    };
+    const closeMyProxy = () => {
+      if (!myProxy || proxyClosed) return;
+      proxyClosed = true;
+      myProxy.close();
+      if (recordingProxy === myProxy) recordingProxy = null;
+    };
+    const spawnAttempt = (outFile, container) => new Promise((resolve) => {
+      let proc;
+      try {
+        proc = spawn(ffmpegPath, buildArgs(outFile, container), { stdio: ['pipe', 'ignore', 'pipe'], windowsHide: true });
+      } catch (err) {
+        closeMyProxy();
+        resolve({ error: String(err && err.message || err) });
+        return;
+      }
+      recordingProc = proc;
+      recordingPath = outFile;
+      recordingTarget = target;
+      recordingLastError = null;
+      if (recordingStopRequested) {
+        // A stop arrived while the proxy was being set up or ffmpeg was spawning.
+        try { proc.kill('SIGKILL'); } catch (_) {}
+        recordingProc = null; recordingPath = null; recordingTarget = null;
+        resolve({ stopped: true, path: outFile });
+        return;
+      }
+      let stderr = '';
+      if (proc.stderr) {
+        // ffmpeg is long-running and can emit unbounded progress/log output.
+        // Keep only a small tail for an eventual error message.
+        proc.stderr.on('data', (d) => { stderr = (stderr + d.toString()).slice(-8192); });
+      }
+      let settled = false;
+      const finish = (value) => { if (settled) return; settled = true; clearTimeout(timer); resolve(value); };
+      const onEnd = (reason) => {
+        // Capture THIS attempt's proxy: an older ffmpeg exiting late must never
+        // close the proxy of a newer recording started after a stop.
+        closeMyProxy();
+        if (recordingProc === proc) { recordingProc = null; recordingPath = null; recordingTarget = null; }
+        if (settled) return;
+        finish({
+          exit: recordingStopRequested ? null
+            : (typeof reason === 'string' && reason.startsWith('ERR:') ? String(reason).slice(4)
+              : (typeof reason === 'number' ? reason : 0)),
+          stderr, stopped: !!recordingStopRequested
+        });
+      };
+      // Wait briefly to detect immediate failures (bad URL, 404, etc.). onEnd
+      // stays attached so a later exit still cleans up this attempt's proxy.
+      const timer = setTimeout(() => finish({ pending: true, stderr }), 2500);
+      proc.on('exit', onEnd);
+      proc.on('error', onEnd);
+    });
+
+    const first = await spawnAttempt(outPath, 'mp4');
+    if (first.error) return { error: first.error };
+    if (first.stopped) return { ok: true, path: outPath };
+    // The 2.5s probe ending without an exit means ffmpeg is still running —
+    // that is the normal path, not a failure (the old earlyExit=null meant so).
+    if (first.pending || first.exit === null || first.exit === 0) return { ok: true, path: outPath, target };
+    // ffmpeg prints a long banner; report a real error line, not its tail.
+    const errLine = (text, code) => {
+      const lines = String(text || '').split('\n').map((x) => x.trim()).filter(Boolean);
+      return lines.filter((l) => /error|invalid|could not|failed|unsupported|not on whitelist/i.test(l)).pop()
+        || lines.pop() || ('ffmpeg exited with code ' + code);
+    };
+    const msg = errLine(first.stderr, first.exit);
+    let size = 0;
+    try { size = fs.statSync(outPath).size; } catch (_) {}
+    if (/could not find tag|unsupported codec|could not write header|muxer/i.test(msg) && size === 0) {
+      const tsOut = outPath.replace(/\.mp4$/i, '.ts');
+      try { await makeProxy(); } catch (err) {
         return { error: 'Could not start validated proxy: ' + (err && err.message ? err.message : String(err)) };
       }
+      const retry = await spawnAttempt(tsOut, 'ts');
+      if (retry.error) return { error: retry.error };
+      if (retry.pending || retry.exit === null || retry.exit === 0) return { ok: true, path: tsOut, target };
+      recordingLastError = errLine(retry.stderr, retry.exit);
+      try { fs.unlinkSync(tsOut); } catch (_) {}
+      return { error: recordingLastError };
     }
-    const args = ['-y', '-nostdin', '-protocol_whitelist', whitelist, '-rw_timeout', '30000000'];
-    if (proxyUrl) args.push('-http_proxy', proxyUrl);
-    args.push('-i', streamUrl);
-    if (headers && typeof headers === 'object' && Object.keys(headers).length) {
-      // ffmpeg requires each header line to end with CRLF (joining with '' produced one malformed line)
-      const pairs = Object.entries(headers)
-        .map(([k, v]) => [sanitizeFfmpegHeaderValue(k).replace(/[:\s]+/g, '-'), sanitizeFfmpegHeaderValue(v)])
-        .filter(([k, v]) => k && v)
-        .map(([k, v]) => k + ': ' + v + '\r\n');
-      if (pairs.length) args.unshift('-headers', pairs.join(''));
-    }
-    args.push('-c', 'copy', '-f', 'mpegts', outPath);
-  let proc = null;
-  try {
-    proc = spawn(ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
-  } catch (err) {
-    if (recordingProxy) { recordingProxy.close(); recordingProxy = null; }
-    return { error: String(err && err.message || err) };
-  }
-  recordingProc = proc;
-  recordingPath = outPath;
-  recordingTarget = target;
-  recordingLastError = null;
-  if (recordingStopRequested) {
-    // A stop arrived while the proxy was being set up or ffmpeg was spawning.
-    try { proc.kill('SIGKILL'); } catch (_) {}
-    if (recordingProxy) { recordingProxy.close(); recordingProxy = null; }
-    recordingProc = null; recordingPath = null; recordingTarget = null;
-    return { ok: true, path: outPath };
-  }
-  let stderr = '';
-  if (proc.stderr) {
-    // ffmpeg is long-running and can emit unbounded progress/log output.
-    // Keep only a small tail for an eventual error message.
-    proc.stderr.on('data', (d) => { stderr = (stderr + d.toString()).slice(-8192); });
-  }
-  // Wait briefly to detect immediate failures (bad URL, 404, etc.). The cleanup
-  // listener is attached immediately so an exit in the small window after the
-  // timeout fires can never leave recordingProc stuck forever.
-  let resolveEarly;
-  let earlyDone = false;
-  const early = new Promise((resolve) => { resolveEarly = resolve; });
-  const onEnd = (reason) => {
-    if (recordingProxy) { recordingProxy.close(); recordingProxy = null; }
-    if (recordingProc === proc) { recordingProc = null; recordingPath = null; recordingTarget = null; }
-    if (earlyDone) return;
-    earlyDone = true;
-    clearTimeout(timer);
-    // A deliberate stop is a normal completion: keep the file and report success.
-    if (recordingStopRequested) { resolveEarly(null); return; }
-    resolveEarly(typeof reason === 'string' && reason.startsWith('ERR:') ? reason : (typeof reason === 'number' ? reason : 0));
-  };
-  const timer = setTimeout(() => {
-    if (earlyDone) return;
-    earlyDone = true;
-    resolveEarly(null); // no early failure; onEnd stays attached for the real exit
-  }, 2500);
-  proc.on('exit', onEnd);
-  proc.on('error', onEnd);
-  const earlyExit = await early;
-  if (earlyExit !== null) {
-    const msg = String(earlyExit).startsWith('ERR:')
-      ? String(earlyExit).slice(4)
-      : (stderr.trim().split('\n').pop() || ('ffmpeg exited with code ' + earlyExit));
     recordingLastError = msg;
     try { fs.unlinkSync(outPath); } catch (_) {}
     return { error: msg };
-  }
-  return { ok: true, path: outPath, target };
 }
 
 ipcMain.handle('recording:start', async (event, payload) => {

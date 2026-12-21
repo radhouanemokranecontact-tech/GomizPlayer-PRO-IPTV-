@@ -1,11 +1,11 @@
 # GomizPlayer PRO IPTV — خارطة الطريق | Roadmap
 
-**نطاق هذا المستودع / Repository scope:** تطبيق Windows فقط · **نسخة المصدر / Source version:** 2.0.9 · **آخر مراجعة / Reviewed:** 2026-12-20
+**نطاق هذا المستودع / Repository scope:** تطبيق Windows فقط · **نسخة المصدر / Source version:** 2.0.10 · **آخر مراجعة / Reviewed:** 2026-12-21
 
 ## العربية
 
 ### الحالة الحالية
-الشيفرة الحالية في `main` هي 2.0.9. اكتمل نقل المصدر والتوثيق، واجتازت اختبارات CI والبناء والتوقيع، ونُشر [إصدار v2.0.9 للعامة](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.9) بأصوله الأربعة.
+الشيفرة الحالية في `main` هي 2.0.10. اكتمل نقل المصدر والتوثيق، واجتازت اختبارات CI والبناء والتوقيع، ونُشر [إصدار v2.0.10 للعامة](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.10) بأصوله الأربعة.
 
 ### المنجز في التطبيق
 - إدارة مصادر M3U/M3U8 وXtream وروابط البث.
@@ -25,7 +25,7 @@
 ## English
 
 ### Current status
-The source on `main` is version 2.0.9. Source and documentation have been moved; release CI regressions, Windows packaging, and manifest signing passed. [Release v2.0.9 is publicly available](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.9) with all four assets.
+The source on `main` is version 2.0.10. Source and documentation have been moved; release CI regressions, Windows packaging, and manifest signing passed. [Release v2.0.10 is publicly available](https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.10) with all four assets.
 
 ### Implemented in the app
 - M3U/M3U8, Xtream, and direct stream source management.

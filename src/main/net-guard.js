@@ -152,13 +152,22 @@ function guardedLookup(hostname, options, callback) {
   dns.lookup(hostname, Object.assign({}, options, { all: true, verbatim: true }), (err, addrs) => {
     if (err) {
       // DNS may raise AggregateError when one resolver fails even though
-      // another returned a usable address. Retry without `all` instead of
-      // rejecting the whole connection.
-      return dns.lookup(hostname, Object.assign({}, options, { verbatim: true }), (err2, addr, family) => {
-        if (err2) return callback(err2);
-        if (!addr || isMetadataHostname(addr) || isPrivateOrLocalHostname(addr)) return callback(blocked());
-        if (options && options.all) return callback(null, [{ address: addr, family }]);
-        return callback(null, addr, family);
+      // another returned usable addresses. Retry with `all` and prefer any
+      // public answer; only fall back to a single lookup if that also fails.
+      return dns.lookup(hostname, Object.assign({}, options, { all: true, verbatim: true }), (err2, addrs2) => {
+        if (err2) {
+          return dns.lookup(hostname, Object.assign({}, options, { verbatim: true }), (err3, addr, family) => {
+            if (err3) return callback(err3);
+            if (!addr || isMetadataHostname(addr) || isPrivateOrLocalHostname(addr)) return callback(blocked());
+            if (options && options.all) return callback(null, [{ address: addr, family }]);
+            return callback(null, addr, family);
+          });
+        }
+        const list2 = Array.isArray(addrs2) ? addrs2 : [{ address: addrs2, family: 4 }];
+        const good2 = list2.filter((a) => a && a.address && !isPrivateOrLocalHostname(a.address));
+        if (!good2.length) return callback(blocked());
+        if (options && options.all) return callback(null, good2);
+        return callback(null, good2[0].address, good2[0].family);
       });
     }
     const list = Array.isArray(addrs) ? addrs : [{ address: addrs, family: 4 }];
@@ -193,10 +202,22 @@ function lanLookup(hostname, options, callback) {
   });
 }
 
-const SENSITIVE_HEADERS = new Set(['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'www-authenticate', 'x-api-key', 'x-auth-token', 'apikey', 'token']);
+const SENSITIVE_HEADERS = new Set([
+  'authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'www-authenticate',
+  'x-api-key', 'apikey', 'api-key', 'token', 'auth', 'x-auth', 'x-auth-token',
+  'x-access-token', 'x-csrf-token', 'x-xsrf-token', 'x-amz-security-token',
+  'x-session-token', 'x-user-token'
+]);
+function isSensitiveHeader(k) {
+  const h = String(k || '').toLowerCase();
+  return SENSITIVE_HEADERS.has(h) || (/^x-.*-(token|auth|secret|key)$/.test(h)) || (/^(api|access|refresh)[-_]?(key|token)$/.test(h));
+}
+function hasSensitiveHeaders(h) {
+  return Object.keys(h || {}).some(isSensitiveHeader);
+}
 function stripAuthHeaders(h) {
   const out = {};
-  for (const [k, v] of Object.entries(h || {})) if (!SENSITIVE_HEADERS.has(k.toLowerCase())) out[k] = v;
+  for (const [k, v] of Object.entries(h || {})) if (!isSensitiveHeader(k)) out[k] = v;
   return out;
 }
 
@@ -282,5 +303,6 @@ function readLimited(stream, limit) {
 
 module.exports = {
   isPrivateIPv4, isPrivateIPv6, isPrivateOrLocalHostname, isMetadataHostname,
-  isRedirectAllowed, assertSafeUrl, guardedLookup, lanLookup, safeGet, readLimited, ALLOWED_STREAM, stripAuthHeaders
+  isRedirectAllowed, assertSafeUrl, guardedLookup, lanLookup, safeGet, readLimited, ALLOWED_STREAM,
+  stripAuthHeaders, isSensitiveHeader, hasSensitiveHeaders
 };

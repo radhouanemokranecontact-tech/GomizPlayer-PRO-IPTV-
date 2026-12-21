@@ -71,6 +71,27 @@ const t = (n, c) => (c ? ok(n) : bad(n));
   try { await ng.safeGet(`http://a.example.test:${srvR.address().port}/a`, { guard: 'custom', maxRedirects: 3 }); bad('redirect cap'); } catch (e) { t('redirect cap reached', /Too many/.test(e.message)); }
   dns.lookup = realLookup; srvR.close();
 
+  // Expanded credential denylist (X-Auth, X-Access-Token, api-key, ...).
+  t('strips additional credential headers', Object.keys(ng.stripAuthHeaders({
+    Authorization: 'a', 'X-Auth': 'b', 'X-Access-Token': 'c', 'Api-Key': 'd', 'X-Csrf-Token': 'e', 'X-Keep': 'yes'
+  })).join(',') === 'X-Keep');
+  t('hasSensitiveHeaders detects credentials', ng.hasSensitiveHeaders({ 'x-auth-token': 'x' }) && !ng.hasSensitiveHeaders({ 'User-Agent': 'x' }));
+
+  // AggregateError from one resolver must not reject a host that has a public
+  // answer in a second lookup with all addresses.
+  let lookupCalls = 0;
+  dns.lookup = function (host, opts, cb) {
+    if (typeof opts === 'function') { cb = opts; opts = {}; }
+    if (lookupCalls++ === 0) { const e = new Error('aggregate'); e.name = 'AggregateError'; return process.nextTick(() => cb(e)); }
+    if (opts.all) return process.nextTick(() => cb(null, [{ address: '127.0.0.1', family: 4 }, { address: '8.8.8.8', family: 4 }]));
+    return process.nextTick(() => cb(null, '8.8.8.8', 4));
+  };
+  await new Promise((resolve) => ng.guardedLookup('cdn.example.test', {}, (err, addr) => {
+    t('AggregateError retry prefers public address', !err && addr === '8.8.8.8', err && err.message);
+    dns.lookup = realLookup;
+    resolve();
+  }));
+
   srvA.close(); srvB.close(); srvL.close();
   console.log(failed ? 'NET-GUARD TESTS FAILED' : 'ALL NET-GUARD TESTS PASSED');
   process.exit(failed ? 1 : 0);

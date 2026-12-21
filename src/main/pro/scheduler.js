@@ -58,12 +58,19 @@ class Scheduler {
     return entry;
   }
 
-  remove(id) {
+  async remove(id) {
     const all = this.load() || [];
     const e = all.find((x) => x.id === id);
     if (!e) return false;
-    if (e.state === 'recording' && this.activeId === id) { try { this.stopFn(e); } catch (_) {} this.activeId = null; }
+    if (e.state === 'recording' && this.activeId === id) {
+      // Await the async stop so a failure cannot become an unhandled rejection
+      // and no ffmpeg process outlives a removed schedule.
+      this.activeId = null;
+      this.inFlight.add(id);
+      try { await this.stopFn(e); } catch (_) {} finally { this.inFlight.delete(id); }
+    }
     this.save(all.filter((x) => x.id !== id));
+    this.wake();
     return true;
   }
 
