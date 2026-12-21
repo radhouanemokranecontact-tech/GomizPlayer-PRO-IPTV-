@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T21:50:11.764Z",
+  "generatedAt": "2026-12-21T22:43:27.480Z",
   "windows": [
     "A-provider",
     "B-ui",
@@ -18,27 +18,22 @@
       {
         "win": "B-ui",
         "type": "console",
-        "text": "Failed to load resource: the server responded with a status of 400 ()"
-      },
-      {
-        "win": "B-ui",
-        "type": "console",
-        "text": "Failed to load resource: the server responded with a status of 400 ()"
-      },
-      {
-        "win": "B-ui",
-        "type": "console",
-        "text": "Failed to load resource: the server responded with a status of 400 ()"
-      },
-      {
-        "win": "B-ui",
-        "type": "console",
-        "text": "Failed to load resource: the server responded with a status of 400 ()"
-      },
-      {
-        "win": "B-ui",
-        "type": "console",
         "text": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      },
+      {
+        "win": "B-ui",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
       },
       {
         "win": "B-ui",
@@ -67,7 +62,7 @@
       "win": "B-ui",
       "name": "route live",
       "ok": true,
-      "detail": "LOCAL TIME\n22:49:22\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
+      "detail": "LOCAL TIME\n23:42:20\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
     },
     {
       "win": "C-pin",
@@ -96,7 +91,7 @@
       "win": "B-ui",
       "name": "route guide",
       "ok": true,
-      "detail": "LOCAL TIME\n22:49:24\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
+      "detail": "LOCAL TIME\n23:42:22\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
     },
     {
       "win": "C-pin",
@@ -105,7 +100,7 @@
       "detail": {
         "pinSet": true,
         "locked": true,
-        "retryAfterMs": 4944,
+        "retryAfterMs": 4943,
         "fails": 10
       }
     },
@@ -134,25 +129,6 @@
       "name": "route movies",
       "ok": true,
       "detail": "Movies\n\n6 items\n\nAll\n▾\nDefault order\n▾\nBB\nDemo Movies\nBig Buck Bunny (HLS)\nDemo Movies\nDemo playlist\nTO\nDemo Movies\nTear"
-    },
-    {
-      "win": "A-provider",
-      "name": "xtream source added",
-      "ok": true,
-      "detail": {
-        "source": {
-          "id": "25f131b702ed92c2",
-          "name": "Nexonic Free IPTV",
-          "url": "https://nexonic-iptv.shahrukhalid.workers.dev",
-          "kind": "xtream",
-          "username": "***",
-          "headers": {},
-          "addedAt": 1797889761951,
-          "updatedAt": 1797889767260,
-          "count": 4669,
-          "hasPassword": true
-        }
-      }
     },
     {
       "win": "B-ui",
@@ -191,16 +167,6 @@
       }
     },
     {
-      "win": "A-provider",
-      "name": "real provider channels loaded",
-      "ok": true,
-      "detail": {
-        "sources": 1,
-        "items": 4669,
-        "live": 4669
-      }
-    },
-    {
       "win": "B-ui",
       "name": "route search",
       "ok": true,
@@ -218,13 +184,7 @@
       "win": "B-ui",
       "name": "route history",
       "ok": true,
-      "detail": "LOCAL TIME\n22:49:30\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
-    },
-    {
-      "win": "A-provider",
-      "name": "real channel selected",
-      "ok": true,
-      "detail": "Sky News Arabia"
+      "detail": "LOCAL TIME\n23:42:28\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather unavailable — check connection or set your city in Settings\nPR"
     },
     {
       "win": "B-ui",
@@ -311,17 +271,6 @@
       "detail": "‹ Back\nSettings\n\nLanguage, theme, appearance and account preferences / اللغة والمظهر والتفضيلات\n\nGeneral\nHome screen\nPla"
     },
     {
-      "win": "A-provider",
-      "name": "provider live playback",
-      "ok": true,
-      "detail": {
-        "open": true,
-        "live": true,
-        "name": "Sky News Arabia",
-        "error": false
-      }
-    },
-    {
       "win": "B-ui",
       "name": "safe buttons settings",
       "ok": true,
@@ -360,21 +309,6 @@
       "detail": null
     },
     {
-      "win": "A-provider",
-      "name": "provider recording started",
-      "ok": true,
-      "detail": {
-        "ok": true,
-        "path": "C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-mw-A-provider-Ehm4MZ\\recordings\\Audit Provider_2026-12-21T21-49-36-296Z.mp4",
-        "target": {
-          "url": "https://nexonic-iptv.shahrukhalid.workers.dev/live/nexonic/free/982871481.m3u8",
-          "name": "Audit Provider",
-          "headers": {},
-          "key": "1048a53c63334dbb017bd2d1aae292791234986a"
-        }
-      }
-    },
-    {
       "win": "B-ui",
       "name": "settings tab Subtitles",
       "ok": true,
@@ -406,17 +340,78 @@
     },
     {
       "win": "A-provider",
+      "name": "xtream source added",
+      "ok": true,
+      "detail": {
+        "source": {
+          "id": "e3b6e1e15bec0183",
+          "name": "Nexonic Free IPTV",
+          "url": "https://nexonic-iptv.shahrukhalid.workers.dev",
+          "kind": "xtream",
+          "username": "***",
+          "headers": {},
+          "addedAt": 1797892939095,
+          "updatedAt": 1797892983953,
+          "count": 4669,
+          "hasPassword": true
+        }
+      }
+    },
+    {
+      "win": "A-provider",
+      "name": "real provider channels loaded",
+      "ok": true,
+      "detail": {
+        "sources": 1,
+        "items": 4669,
+        "live": 4669
+      }
+    },
+    {
+      "win": "A-provider",
+      "name": "real channel selected",
+      "ok": true,
+      "detail": "Sky News Arabia"
+    },
+    {
+      "win": "A-provider",
+      "name": "provider live playback",
+      "ok": true,
+      "detail": {
+        "open": true,
+        "live": true,
+        "name": "Sky News Arabia",
+        "error": false
+      }
+    },
+    {
+      "win": "A-provider",
+      "name": "provider recording started",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "path": "C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-mw-A-provider-KhnqTM\\recordings\\Audit Provider_2026-12-21T22-43-12-993Z.mp4",
+        "target": {
+          "url": "https://nexonic-iptv.shahrukhalid.workers.dev/live/nexonic/free/982871481.m3u8",
+          "name": "Audit Provider",
+          "headers": {},
+          "key": "1048a53c63334dbb017bd2d1aae292791234986a"
+        }
+      }
+    },
+    {
+      "win": "A-provider",
       "name": "provider recording file visible",
       "ok": true,
       "detail": {
         "stopped": true,
-        "size": 262192,
+        "size": 524336,
         "list": [
           {
-            "name": "Audit Provider_2026-12-21T21-49-36-296Z.mp4",
-            "path": "C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-mw-A-provider-Ehm4MZ\\recordings\\Audit Provider_2026-12-21T21-49-36-296Z.mp4",
-            "size": 378932,
-            "mtime": 1797889810769.6338
+            "name": "Audit Provider_2026-12-21T22-43-12-993Z.mp4",
+            "path": "C:\\Users\\RADHOU~1\\AppData\\Local\\Temp\\gomiz-mw-A-provider-KhnqTM\\recordings\\Audit Provider_2026-12-21T22-43-12-993Z.mp4",
+            "size": 571767,
+            "mtime": 1797893006402.4407
           }
         ]
       }

@@ -80,6 +80,8 @@ t('recordings use MP4 faststart for fMP4 streams', /-movflags', '\+faststart', o
 t('recording proxy is per attempt (a late exit cannot kill a newer recording)', /const closeMyProxy = \(\)/.test(main) && /myProxy\.close\(\)/.test(main) && /if \(recordingProc === proc\)/.test(main));
 t('recording falls back to MPEG-TS for non-MP4 codecs', /container === 'ts'/.test(main) && /could not find tag|unsupported codec/.test(main));
 t('ffmpeg still running after probe is success, not an error', /first\.pending \|\| first\.exit === null/.test(main) && /retry\.pending \|\| retry\.exit === null/.test(main));
+t('HLS master selects a light variant before recording', /selectFastVariant\(streamUrl, headers\)/.test(main) && /-i', media\.audioUrl, '-map', '0:v:0', '-map', '1:a:0'/.test(main));
+t('audio rendition failure retries video-only', /media = \{ url: media\.url, audioUrl: null/.test(main));
 t('extensionless HLS/DASH downloads are promoted to ffmpeg', /#EXTM3U/.test(dl) && /return this\.runStream\(rec\)/.test(dl));
 t('HTTPS credentials stripped before proxy tunnel', /scheme === 'https'\) headers = stripAuthHeaders/.test(main) && /earlyScheme === 'https'\) headers = stripAuthHeaders/.test(dl));
 t('credential denylist covers x-auth/x-access-token/api-key', /x-access-token/.test(ng) && /hasSensitiveHeaders/.test(ng));

@@ -1,15 +1,15 @@
 {
-  "version": "2.0.10",
-  "releasedAt": "2026-12-21T21:56:43Z",
+  "version": "2.0.11",
+  "releasedAt": "2026-12-21T23:30:00Z",
   "releaseDate": "2026-12-21",
   "reviewed": "2026-12-21",
-  "previousVersion": "2.0.9",
-  "releasePolicyAr": "الإصدار المستقر الحالي هو v2.0.10 (Latest)؛ يبقى v2.0.9 متاحاً كإصدار سابق معيب.",
-  "releasePolicyEn": "Current stable release is v2.0.10 (Latest); v2.0.9 remains available as the previous, defective release.",
-  "titleAr": "GomizPlayer PRO IPTV 2.0.10",
-  "titleEn": "GomizPlayer PRO IPTV 2.0.10",
-  "summaryAr": "إصدار تصحيحيWindows x64 يعالج الانحدارات التي ظهرت في v2.0.9: فشل بث HLS/TLS عبر وكيل ffmpeg، ورسالة Wrong PIN بعد التعيين، وملفات التسجيل الفارغة، مع تدقيق متعدد النوافذ واختبار مزوّد IPTV حقيقي.",
-  "summaryEn": "Corrective Windows x64 release for the v2.0.9 regressions: failed HLS/TLS streams through the ffmpeg proxy, Wrong PIN right after setting it, empty recording files, plus a multi-window audit and a real IPTV provider test.",
+  "previousVersion": "2.0.10",
+  "releasePolicyAr": "الإصدار المستقر الحالي هو v2.0.11 (Latest)؛ يبقى v2.0.10 متاحاً كإصدار سابق ما زال يعاني من تأخر ملف التسجيل.",
+  "releasePolicyEn": "Current stable release is v2.0.11 (Latest); v2.0.10 remains available as the previous release with the slow-recording defect.",
+  "titleAr": "GomizPlayer PRO IPTV 2.0.11",
+  "titleEn": "GomizPlayer PRO IPTV 2.0.11",
+  "summaryAr": "إصدار تصحيحي ثانٍ يعالج السبب الجذري لاستمرار مشكلة التسجيل: اختيار متغير HLS خفيف قبل ffmpeg حتى يظهر الملف خلال ثوانٍ بدل أكثر من 60 ثانية تحت الحمل، مع صوت وصورة وبدون إعادة محاولة.",
+  "summaryEn": "Second corrective release fixing the root cause of the still-broken recording: select a light HLS variant before ffmpeg so the file appears in seconds instead of over a minute under load, with audio and video and no retry.",
   "featuresAr": [
     "مصادر M3U/M3U8 وXtream والرابط المباشر؛ بث مباشر وأفلام ومسلسلات ودليل ومفضلة وبحث وسجل.",
     "تشغيل HLS وMPEG-TS/M2TS وMPEG-DASH المتوافق والوسائط الأصلية.",
@@ -61,7 +61,10 @@
     "التسجيل: إيقاف ناعم بأمر q، إغلاق الوكيل بعد خروج ffmpeg فقط، ومخرجات MP4/+faststart مع رجوع إلى MPEG-TS عند تعارض الصيغة.",
     "اعتماد مزوّد IPTV حقيقي في الاختبارات: 4669 قناة، تشغيل Sky News Arabia، وتسجيل ملف بحجم حقيقي ظهر في Recordings.",
     "تدقيق عسكري بثلاث نوافذ Electron متوازية غطّى كل الشاشات والإعدادات والـPIN مع 51/51 فحصاً وصور حقيقية.",
-    "تنظيف الكود الميت والمكرر وإضافة اختبارات انحدار تمنع عودة هذه الأخطاء."
+    "تنظيف الكود الميت والمكرر وإضافة اختبارات انحدار تمنع عودة هذه الأخطاء.",
+    "السبب الجذري لاستمرار مشكلة التسجيل: قناة السرفر master playlist تعرض خمس جودات، وffmpeg كان يفتحها كلها قبل إنشاء الملف، فتجاوز الأمر 60 ثانية تحت ضغط عشرة اختبارات متزامنة وظهر تسجيل بلا ملف.",
+    "أُضيف hls-select.js لجلب playlist مرة واحدة واختيار أقل جودة (530185 بدل 4039200) وحلّها مقابل الرابط النهائي، مع تمرير مدخل الصوت المنفصل وفشل مفتوح عند أي خطأ.",
+    "اختبار حقيقي جديد بلا إعادة محاولة: ملف 262KB خلال 5 ثوانٍ منفرداً و15s تحت 10 اختبارات متزامنة، مع تحقق من وجود Video وAudio داخل الملف."
   ],
   "fixesEn": [
     "About page fully redesigned; duplicate 'Add a source' button removed; oversized icon cards without text fixed.",
@@ -94,7 +97,10 @@
     "Recording: graceful stop with q, proxy closed only after ffmpeg exits, MP4/+faststart output with automatic MPEG-TS fallback for incompatible codecs.",
     "Real IPTV provider adopted in tests: 4669 channels, Sky News Arabia playback and a real byte-producing recording visible in Recordings.",
     "Military-style three-window Electron audit covering every screen, settings tab and PIN flow: 51/51 checks with real screenshots.",
-    "Removed dead/duplicated code and added regression tests preventing these failures from returning."
+    "Removed dead/duplicated code and added regression tests preventing these failures from returning.",
+    "Root cause of the still-broken recording: the provider master playlist exposes five renditions and ffmpeg opened all of them before creating the file; under ten parallel tests this exceeded 60s and showed a recording with no file.",
+    "Added hls-select.js to fetch the playlist once, pick the lowest bandwidth variant (530185 instead of 4039200), resolve it against the final URL, pass the separate audio rendition, and fail open on any error.",
+    "New real no-retry test: a 262KB file appears in 5s standalone and 15s under ten concurrent tests, with Video and Audio verified inside the file."
   ],
   "tests": [
     "test:ssrf",
@@ -139,20 +145,21 @@
     "test:download-remove-behavior",
     "test:ffmpeg-proxy",
     "test:real-live-recording",
-    "test:real-provider-xtream"
+    "test:real-provider-xtream",
+    "test:hls-fast-variant"
   ],
   "artifactsAr": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.10.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.11.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.11.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.11.exe.blockmap",
     "latest.yml (موقّع Ed25519 من CI)"
   ],
   "artifactsEn": [
-    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe",
-    "GomizPlayer-PRO-IPTV-Portable-2.0.10.exe",
-    "GomizPlayer-PRO-IPTV-Setup-2.0.10.exe.blockmap",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.11.exe",
+    "GomizPlayer-PRO-IPTV-Portable-2.0.11.exe",
+    "GomizPlayer-PRO-IPTV-Setup-2.0.11.exe.blockmap",
     "latest.yml (CI Ed25519-signed)"
   ],
-  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.10",
+  "releaseUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.11",
   "runUrl": "https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml"
 }

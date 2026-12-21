@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-21T22:02:15.392Z",
-  "version": "2.0.10",
+  "generatedAt": "2026-12-21T22:49:42.394Z",
+  "version": "2.0.11",
   "releaseDate": "2026-12-21",
   "reviewed": "2026-12-21",
-  "releasedAt": "2026-12-21T21:56:43Z",
-  "commit": "472f530331a272dc365965cd60a112e726c99400",
-  "sourceHash": "e6b02446bea251304c9235fd79aaf135e80173748b7cb25751b2b89f854f84bc",
+  "releasedAt": "2026-12-21T23:30:00Z",
+  "commit": "fedd2f51bc5d7a9742e885d8ec63e9c8b544a0db",
+  "sourceHash": "ff9c67bb980dc9737e457f8d105cbb62cd61f7a64bd070e3bf225c86e967034c",
   "tests": {
-    "total": 43,
-    "passed": 43,
+    "total": 44,
+    "passed": 44,
     "failed": 0,
     "file": "docs/test-results.json"
   }

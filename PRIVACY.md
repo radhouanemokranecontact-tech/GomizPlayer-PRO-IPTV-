@@ -49,7 +49,7 @@
 
 **Last reviewed:** 2026-12-21
 
-This policy describes optional diagnostics/analytics and network requests in GomizPlayer PRO IPTV 2.0.10.
+This policy describes optional diagnostics/analytics and network requests in GomizPlayer PRO IPTV 2.0.11.
 
 ## 1. Data that may be sent
 

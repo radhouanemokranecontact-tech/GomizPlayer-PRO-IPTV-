@@ -1,6 +1,6 @@
 {
   "name": "gomizplayer-pro-iptv",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "GomizPlayer PRO IPTV — IPTV/VOD player with channel health scan, auto-failover, catch-up, scheduled recording and parental controls (Electron).",
   "main": "src/main/main.js",
   "author": "GomizPlayer",
@@ -62,7 +62,9 @@
     "test:ffmpeg-proxy": "node tools/test-ffmpeg-proxy.js",
     "test:real-live-recording": "node tools/test-real-live-recording.js",
     "test:real-provider-xtream": "node tools/test-real-provider-xtream.js",
-    "test:multi-window-audit": "node tools/test-multi-window-audit.js"
+    "test:multi-window-audit": "node tools/test-multi-window-audit.js",
+    "test:hls-fast-variant": "node tools/test-hls-fast-variant.js",
+    "test:record-replay-visual": "node tools/test-record-replay-visual.js"
   },
   "dependencies": {
     "electron-updater": "6.8.11",

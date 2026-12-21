@@ -44,6 +44,7 @@ const { parseM3U, xtreamUrl, xtreamAccountUrl, looksLikePlaylist, isHlsPlaylist,
 const { parseEpg } = require('./epg');
 const { Downloads } = require('./downloads');
 const { createFfmpegProxy } = require('./ffmpeg-proxy');
+const { selectFastVariant } = require('./hls-select');
 const proIpc = require('./pro/ipc');
 const { applyFlags: applyProFlags } = require('./pro/flags');
 let proApi = null;
@@ -2295,6 +2296,15 @@ async function startRecordingCoreInner(payload, opts = {}) {
     // HTTPS -headers are inside the CONNECT tunnel: the validating proxy cannot
     // strip them on cross-CDN redirects. Fail closed for those streams.
     if (scheme === 'https') headers = stripAuthHeaders(headers);
+    // A master playlist with many renditions makes ffmpeg open every variant
+    // before it creates the output; under load that looked like a dead recording.
+    // Choose the lightest variant up-front (fails open to the original URL).
+    let media = null;
+    try { media = await selectFastVariant(streamUrl, headers); } catch (_) {}
+    const mediaUrl = media && media.url ? media.url : streamUrl;
+    // Diagnostic only: lets tests prove the light variant was really used.
+    target.variant = mediaUrl;
+    target.audio = media && media.audioUrl ? media.audioUrl : '';
     const whitelist = 'http,https,tcp,tls,crypto,httpproxy';
     let proxyUrl = '';
     let myProxy = null;
@@ -2322,7 +2332,10 @@ async function startRecordingCoreInner(payload, opts = {}) {
     const buildArgs = (outFile, container) => {
       const a = ['-y', '-protocol_whitelist', whitelist, '-rw_timeout', '30000000'];
       if (proxyUrl) a.push('-http_proxy', proxyUrl);
-      a.push('-i', streamUrl);
+      a.push('-i', mediaUrl);
+      // HLS master playlists may carry audio in a separate rendition. Map it
+      // explicitly so the recording keeps sound as well as video.
+      if (media && media.audioUrl) a.push('-i', media.audioUrl, '-map', '0:v:0', '-map', '1:a:0');
       if (headers && typeof headers === 'object' && Object.keys(headers).length) {
         // ffmpeg requires each header line to end with CRLF (joining with '' produced one malformed line)
         const pairs = Object.entries(headers)
@@ -2405,6 +2418,20 @@ async function startRecordingCoreInner(payload, opts = {}) {
     const msg = errLine(first.stderr, first.exit);
     let size = 0;
     try { size = fs.statSync(outPath).size; } catch (_) {}
+    // Some providers expose a broken/empty audio rendition. Retry once with
+    // video only before giving up or changing container.
+    if (media && media.audioUrl && /audio|map|stream specifier|match/i.test(msg)) {
+      media = { url: media.url, audioUrl: null, bandwidth: media.bandwidth };
+      try { await makeProxy(); } catch (err) {
+        return { error: 'Could not start validated proxy: ' + (err && err.message ? err.message : String(err)) };
+      }
+      const retry = await spawnAttempt(outPath, 'mp4');
+      if (retry.error) return { error: retry.error };
+      if (retry.pending || retry.exit === null || retry.exit === 0) return { ok: true, path: outPath, target };
+      recordingLastError = errLine(retry.stderr, retry.exit);
+      try { fs.unlinkSync(outPath); } catch (_) {}
+      return { error: recordingLastError };
+    }
     if (/could not find tag|unsupported codec|could not write header|muxer/i.test(msg) && size === 0) {
       const tsOut = outPath.replace(/\.mp4$/i, '.ts');
       try { await makeProxy(); } catch (err) {

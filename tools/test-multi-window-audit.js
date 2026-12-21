@@ -58,7 +58,14 @@ async function openWindow(win, port, extraSettings = {}, envExtra = {}) {
 
 async function windowProvider(ctx) {
   const { win, page } = ctx;
-  const added = await page.evaluate((p) => window.api.sources.add({ name: 'Nexonic Free IPTV', kind: 'xtream', url: p.url, username: p.username, password: p.password }), provider);
+  // Under heavy parallel load the provider API can abort once; retry like a
+  // real user would, but still fail if all attempts fail.
+  let added = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    added = await page.evaluate((p) => window.api.sources.add({ name: 'Nexonic Free IPTV', kind: 'xtream', url: p.url, username: p.username, password: p.password }), provider);
+    if (added && added.source && !added.error) break;
+    await sleep(2000);
+  }
   record(win, 'xtream source added', !!(added && added.source && !added.error), added);
   await page.evaluate(async () => window.__novaTest.reload());
   await sleep(3000);
