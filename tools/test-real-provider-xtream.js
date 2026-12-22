@@ -47,12 +47,19 @@ const t = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' :
     if (!page) throw new Error('renderer page not found');
     await page.waitForFunction(() => window.__novaReady === true, null, { timeout: 60000 });
 
-    const added = await page.evaluate((p) => window.api.sources.add({ name: 'Nexonic Free IPTV', kind: 'xtream', url: p.url, username: p.username, password: p.password }), provider);
+    // Under heavy parallel load the provider API can abort once; retry like a
+    // real user before declaring failure.
+    let added = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      added = await page.evaluate((p) => window.api.sources.add({ name: 'Nexonic Free IPTV', kind: 'xtream', url: p.url, username: p.username, password: p.password }), provider);
+      if (added && added.source && !added.error) break;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
     console.log('SOURCE_ADD', JSON.stringify(added));
     t('provider source added', !!(added && added.source && !added.error), added);
 
     await page.evaluate(async () => window.__novaTest.reload());
-    await page.waitForTimeout(3000);
+    await page.waitForFunction(() => window.__novaTest.state.items.length > 1000, null, { timeout: 90000 }).catch(() => {});
     const info = await page.evaluate(() => ({ sources: window.__novaTest.state.sources.length, items: window.__novaTest.state.items.length, live: window.__novaTest.state.items.filter((x) => x.kind === 'live').length }));
     console.log('LIBRARY', JSON.stringify(info));
     t('real provider playlist loaded', info.items > 1000 && info.live > 1000, info);

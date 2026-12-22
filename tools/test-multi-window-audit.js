@@ -40,7 +40,10 @@ async function openWindow(win, port, extraSettings = {}, envExtra = {}) {
     sources: [], library: {}, schedules: []
   }));
   const env = Object.assign({}, process.env, envExtra);
-  const child = spawn(exe, [root, '--remote-debugging-port=' + port, '--user-data-dir=' + userData], { cwd: root, env, stdio: 'ignore' });
+  const logStream = fs.createWriteStream(path.join(shots, win + '.log'));
+  const child = spawn(exe, [root, '--remote-debugging-port=' + port, '--user-data-dir=' + userData], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.on('data', (d) => logStream.write(d));
+  child.stderr.on('data', (d) => logStream.write(d));
   let browser;
   for (let i = 0; i < 80; i += 1) {
     try { browser = await chromium.connectOverCDP('http://127.0.0.1:' + port); break; }
@@ -53,7 +56,7 @@ async function openWindow(win, port, extraSettings = {}, envExtra = {}) {
   page.on('console', (m) => { if (m.type() === 'error') allErrors.push({ win, type: 'console', text: m.text() }); });
   page.on('pageerror', (e) => allErrors.push({ win, type: 'pageerror', text: e.message }));
   await page.waitForFunction(() => window.__novaReady === true, null, { timeout: 60000 });
-  return { win, page, browser, child };
+  return { win, page, browser, child, logStream };
 }
 
 async function windowProvider(ctx) {
@@ -236,7 +239,7 @@ async function windowPIN(ctx) {
       results
     };
     fs.writeFileSync(path.join(shots, 'results.json'), JSON.stringify(payload, null, 2) + '\n', 'utf8');
-    for (const w of windows) { try { await w.browser.close(); } catch (_) {} try { w.child.kill(); } catch (_) {} }
+    for (const w of windows) { try { await w.browser.close(); } catch (_) {} try { w.child.kill(); } catch (_) {} try { w.logStream.end(); } catch (_) {} }
     console.log('MULTI_WINDOW_RESULT ' + payload.passed + '/' + payload.total + ' pass, ' + appErrors.length + ' app errors');
     process.exitCode = payload.failed || appErrors.length ? 1 : 0;
   }

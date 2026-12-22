@@ -1,12 +1,12 @@
 'use strict';
 // Real regression test for the "recording shows but produces no file" failure.
-// It selects a light HLS variant, then records the real provider channel with
+// It selects the highest HLS quality directly, then records the real provider channel with
 // NO retry and a 45s deadline, and verifies video + audio in the output.
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
-const { selectFastVariant } = require(path.join(root, 'src', 'main', 'hls-select'));
+const { selectBestVariant } = require(path.join(root, 'src', 'main', 'hls-select'));
 const provider = {
   url: process.env.NEXONIC_URL || 'https://nexonic-iptv.shahrukhalid.workers.dev',
   username: process.env.NEXONIC_USER || 'nexonic',
@@ -20,9 +20,9 @@ const t = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' :
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
-  const chosen = await selectFastVariant('https://nexonic-iptv.shahrukhalid.workers.dev/live/nexonic/free/982871481.m3u8', {});
+  const chosen = await selectBestVariant('https://nexonic-iptv.shahrukhalid.workers.dev/live/nexonic/free/982871481.m3u8', {});
   console.log('VARIANT', JSON.stringify(chosen));
-  t('light HLS variant selected', !!(chosen && /index__2\.m3u8/.test(chosen.url) && chosen.bandwidth <= 1000000), chosen);
+  t('highest HLS quality selected directly', !!(chosen && /index__6\.m3u8/.test(chosen.url) && chosen.bandwidth >= 4000000 && /1920x1080/.test(chosen.resolution || '')), chosen);
   t('audio rendition resolved', !!(chosen && /index__1\.m3u8/.test(chosen.audioUrl || '')), chosen && chosen.audioUrl);
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gomiz-fast-var-'));
@@ -84,7 +84,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       let err = '';
       p.stderr.on('data', (d) => { err += d.toString(); });
       await new Promise((r) => p.on('exit', r));
-      t('recording contains audio and video', /Video:/.test(err) && /Audio:/.test(err), err.match(/(Video:|Audio:)[^\n]*/g));
+      t('recording keeps high quality with audio', /Video:/.test(err) && /Audio:/.test(err) && /1920x1080/.test(err), err.match(/(Video:|Audio:)[^\n]*/g));
     }
   } catch (e) {
     t('fast variant harness', false, e.message);

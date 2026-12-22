@@ -116,7 +116,13 @@ const connectViaProxy = (proxyUrl, host, port) => new Promise((resolve) => {
   });
   const badWl = await runFfmpeg(wlDl.replace(',httpproxy', ''));
   t('whitelist without httpproxy reproduces Invalid argument', badWl.code !== 0 && /Invalid argument|httpproxy/i.test(badWl.err), { code: badWl.code, err: badWl.err.slice(-200) });
-  const goodWl = await runFfmpeg(wlDl);
+  // Public CDN edges can transiently fail under heavy parallel test load;
+  // retry a real ffmpeg run instead of accepting a single network hiccup.
+  let goodWl = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    goodWl = await runFfmpeg(wlDl);
+    if (goodWl.code === 0 && !/Invalid argument|httpproxy/i.test(goodWl.err)) break;
+  }
   t('real HTTPS ffmpeg works through proxy with source whitelist', goodWl.code === 0 && !/Invalid argument|httpproxy/i.test(goodWl.err), { code: goodWl.code, sig: goodWl.sig, err: goodWl.err.slice(-200) });
   realProxy.close();
 

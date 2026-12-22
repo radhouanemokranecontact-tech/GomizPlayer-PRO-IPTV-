@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-21T22:49:42.394Z",
-  "version": "2.0.11",
-  "releaseDate": "2026-12-21",
-  "reviewed": "2026-12-21",
-  "releasedAt": "2026-12-21T23:30:00Z",
-  "commit": "fedd2f51bc5d7a9742e885d8ec63e9c8b544a0db",
-  "sourceHash": "ff9c67bb980dc9737e457f8d105cbb62cd61f7a64bd070e3bf225c86e967034c",
+  "generatedAt": "2026-12-22T17:33:43.207Z",
+  "version": "2.0.12",
+  "releaseDate": "2026-12-22",
+  "reviewed": "2026-12-22",
+  "releasedAt": "2026-12-22T17:27:31Z",
+  "commit": "7681d1cf8d2f558fabeec1b26a90e8a90b4df8ab",
+  "sourceHash": "f45a621746e717fab7e14fdbfbaed9659387f8e651f07cfc67ec22793e707deb",
   "tests": {
     "total": 44,
     "passed": 44,

@@ -44,7 +44,7 @@ const { parseM3U, xtreamUrl, xtreamAccountUrl, looksLikePlaylist, isHlsPlaylist,
 const { parseEpg } = require('./epg');
 const { Downloads } = require('./downloads');
 const { createFfmpegProxy } = require('./ffmpeg-proxy');
-const { selectFastVariant } = require('./hls-select');
+const { selectBestVariant } = require('./hls-select');
 const proIpc = require('./pro/ipc');
 const { applyFlags: applyProFlags } = require('./pro/flags');
 let proApi = null;
@@ -2298,13 +2298,14 @@ async function startRecordingCoreInner(payload, opts = {}) {
     if (scheme === 'https') headers = stripAuthHeaders(headers);
     // A master playlist with many renditions makes ffmpeg open every variant
     // before it creates the output; under load that looked like a dead recording.
-    // Choose the lightest variant up-front (fails open to the original URL).
+    // Choose the best (highest) rendition directly (fails open to original URL).
     let media = null;
-    try { media = await selectFastVariant(streamUrl, headers); } catch (_) {}
+    try { media = await selectBestVariant(streamUrl, headers); } catch (_) {}
     const mediaUrl = media && media.url ? media.url : streamUrl;
-    // Diagnostic only: lets tests prove the light variant was really used.
+    // Diagnostic only: lets tests prove the selected quality was really used.
     target.variant = mediaUrl;
     target.audio = media && media.audioUrl ? media.audioUrl : '';
+    target.resolution = media && media.resolution ? media.resolution : '';
     const whitelist = 'http,https,tcp,tls,crypto,httpproxy';
     let proxyUrl = '';
     let myProxy = null;

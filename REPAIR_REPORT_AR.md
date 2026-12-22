@@ -1,10 +1,10 @@
-# تقرير الإصلاح والتحقق — GomizPlayer PRO IPTV 2.0.11
+# تقرير الإصلاح والتحقق — GomizPlayer PRO IPTV 2.0.12
 
-**الإصدار:** 2.0.11 · **تاريخ الإصدار الموحّد:** 2026-12-21T23:30:00Z · **الحالة:** هذا هو التقرير الحالي الوحيد. تُؤرشف تقارير الإصدارات السابقة في `docs/archive/reports/` ولا تُترك في الموقع الحالي.
+**الإصدار:** 2.0.12 · **تاريخ الإصدار الموحّد:** 2026-12-22T17:27:31Z · **الحالة:** هذا هو التقرير الحالي الوحيد. تُؤرشف تقارير الإصدارات السابقة في `docs/archive/reports/` ولا تُترك في الموقع الحالي.
 
 ## ملخص
 
-إصدار تصحيحي ثانٍ يعالج السبب الجذري لاستمرار مشكلة التسجيل: اختيار متغير HLS خفيف قبل ffmpeg حتى يظهر الملف خلال ثوانٍ بدل أكثر من 60 ثانية تحت الحمل، مع صوت وصورة وبدون إعادة محاولة.
+إصدار تصحيحي يستعيد الجودة العالية للتسجيل حتى 4K حسب ما يوفره المزوّد (1920x1080 مؤكد في اختبار Sky News Arabia)، دون إعادة تأخير إنشاء الملف، مع 44/44 اختباراً و51/51 تدقيقاً متعدد النوافذ.
 
 ### الميزات
 
@@ -53,74 +53,76 @@
 - السبب الجذري لاستمرار مشكلة التسجيل: قناة السرفر master playlist تعرض خمس جودات، وffmpeg كان يفتحها كلها قبل إنشاء الملف، فتجاوز الأمر 60 ثانية تحت ضغط عشرة اختبارات متزامنة وظهر تسجيل بلا ملف.
 - أُضيف hls-select.js لجلب playlist مرة واحدة واختيار أقل جودة (530185 بدل 4039200) وحلّها مقابل الرابط النهائي، مع تمرير مدخل الصوت المنفصل وفشل مفتوح عند أي خطأ.
 - اختبار حقيقي جديد بلا إعادة محاولة: ملف 262KB خلال 5 ثوانٍ منفرداً و15s تحت 10 اختبارات متزامنة، مع تحقق من وجود Video وAudio داخل الملف.
+- استُعيدت الجودة العالية: كان v2.0.11 يختار أقل جودة (416x234) لتسريع البدء؛ الآن يُختار أعلى متغير BANDWIDTH مباشرة مع مدخل الصوت المنفصل، فلا تأخير تعداد المتغيرات ولا سقف جودة.
+- إثبات بصري: تسجيل Sky News Arabia دقيقة كاملة بدقة 1920x1080 مع Audio وظهور شارة 1080p داخل المشغّل عند إعادة التشغيل.
 
 ## نتائج الاختبار (مصدر واحد: `docs/test-results.json`)
 
 | الاختبار | النتيجة | المدة |
 |---|---|---|
-| test:ssrf | PASS | 462 ms |
-| test:classification | PASS | 375 ms |
-| test:secrets:audit | PASS | 367 ms |
-| test:backup | PASS | 365 ms |
+| test:ssrf | PASS | 417 ms |
+| test:classification | PASS | 380 ms |
+| test:secrets:audit | PASS | 377 ms |
+| test:backup | PASS | 381 ms |
 | test:update-guard | PASS | 383 ms |
-| test:manifest-signature | PASS | 377 ms |
-| test:epg-stream | PASS | 392 ms |
-| test:classification-parity | PASS | 361 ms |
-| test:net-guard | PASS | 417 ms |
-| test:hardening | PASS | 952 ms |
-| test:pro | PASS | 1617 ms |
-| test:pro-ipc | PASS | 4733 ms |
-| test:media | PASS | 1670 ms |
-| test:player-engine | PASS | 358 ms |
-| test:multiview-overlay | PASS | 358 ms |
-| test:bugfix | PASS | 364 ms |
-| test:secrets | PASS | 512 ms |
-| test:ui | PASS | 21429 ms |
-| smoke | PASS | 17704 ms |
-| test:navigation | PASS | 3867 ms |
-| test:scheduled-recording | PASS | 45429 ms |
-| test:sidebar | PASS | 1471 ms |
-| test:download-progress | PASS | 2915 ms |
-| test:update-button | PASS | 2213 ms |
-| test:pin-rate-limit | PASS | 916 ms |
-| test:pin-visual | PASS | 3542 ms |
-| test:ssrf-lan | PASS | 374 ms |
-| test:ssrf-visual | PASS | 1379 ms |
-| test:recording-integrity | PASS | 367 ms |
-| test:recording-visual | PASS | 9615 ms |
-| test:audio-delay | PASS | 405 ms |
-| test:visual-regression | PASS | 2538 ms |
-| test:release-compliance | PASS | 378 ms |
-| test:resource-limits | PASS | 573 ms |
-| test:privacy-visual | PASS | 1606 ms |
-| test:vod-download-visual | PASS | 1878 ms |
-| test:manual-recording-visual | PASS | 8159 ms |
-| test:full-app-real | PASS | 32099 ms |
-| test:source-assessment-fixes | PASS | 386 ms |
-| test:download-remove-behavior | PASS | 3600 ms |
-| test:ffmpeg-proxy | PASS | 3937 ms |
-| test:real-live-recording | PASS | 11960 ms |
-| test:real-provider-xtream | PASS | 29429 ms |
-| test:hls-fast-variant | PASS | 13695 ms |
+| test:manifest-signature | PASS | 388 ms |
+| test:epg-stream | PASS | 386 ms |
+| test:classification-parity | PASS | 369 ms |
+| test:net-guard | PASS | 428 ms |
+| test:hardening | PASS | 969 ms |
+| test:pro | PASS | 1616 ms |
+| test:pro-ipc | PASS | 4757 ms |
+| test:media | PASS | 1655 ms |
+| test:player-engine | PASS | 375 ms |
+| test:multiview-overlay | PASS | 359 ms |
+| test:bugfix | PASS | 373 ms |
+| test:secrets | PASS | 544 ms |
+| test:ui | PASS | 21715 ms |
+| smoke | PASS | 17831 ms |
+| test:navigation | PASS | 3891 ms |
+| test:scheduled-recording | PASS | 45241 ms |
+| test:sidebar | PASS | 1549 ms |
+| test:download-progress | PASS | 2914 ms |
+| test:update-button | PASS | 2260 ms |
+| test:pin-rate-limit | PASS | 834 ms |
+| test:pin-visual | PASS | 3556 ms |
+| test:ssrf-lan | PASS | 394 ms |
+| test:ssrf-visual | PASS | 1421 ms |
+| test:recording-integrity | PASS | 382 ms |
+| test:recording-visual | PASS | 9554 ms |
+| test:audio-delay | PASS | 394 ms |
+| test:visual-regression | PASS | 2496 ms |
+| test:release-compliance | PASS | 381 ms |
+| test:resource-limits | PASS | 566 ms |
+| test:privacy-visual | PASS | 1614 ms |
+| test:vod-download-visual | PASS | 1907 ms |
+| test:manual-recording-visual | PASS | 8151 ms |
+| test:full-app-real | PASS | 34174 ms |
+| test:source-assessment-fixes | PASS | 391 ms |
+| test:download-remove-behavior | PASS | 3649 ms |
+| test:ffmpeg-proxy | PASS | 3400 ms |
+| test:real-live-recording | PASS | 6925 ms |
+| test:real-provider-xtream | PASS | 27424 ms |
+| test:hls-fast-variant | PASS | 16791 ms |
 
-**المجموع:** 44/44 ناجح. وقت التوليد: 2026-12-21T22:49:42.394Z.
+**المجموع:** 44/44 ناجح. وقت التوليد: 2026-12-22T17:33:43.207Z.
 
 ## النشر
 
 - سير CI: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/actions/workflows/release-draft.yml
-- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.11
-- الإصدار المستقر الحالي هو v2.0.11 (Latest)؛ يبقى v2.0.10 متاحاً كإصدار سابق ما زال يعاني من تأخر ملف التسجيل.
+- الإصدار: https://github.com/radhouanemokranecontact-tech/GomizPlayer-PRO-IPTV-/releases/tag/v2.0.12
+- الإصدار المستقر الحالي هو v2.0.12 (Latest)؛ يبقى v2.0.11 متاحاً كإصدار سابق بجودة تسجيل منخفضة.
 
 ## الارتباط بالمصدر
 
-- نسخة الحزمة: `package.json` = 2.0.11
+- نسخة الحزمة: `package.json` = 2.0.12
 - ملف الإصدار: `release.json`
-- بصمة مجلد `src/`: `ff9c67bb980dc9737e457f8d105cbb62cd61f7a64bd070e3bf225c86e967034c`
+- بصمة مجلد `src/`: `f45a621746e717fab7e14fdbfbaed9659387f8e651f07cfc67ec22793e707deb`
 - حالة الإصدار وبيانات الاختبار: `docs/RELEASE_STATE.json` و`docs/test-results.json`
 
 ## English
 
-Second corrective release fixing the root cause of the still-broken recording: select a light HLS variant before ffmpeg so the file appears in seconds instead of over a minute under load, with audio and video and no retry.
+Corrective release restoring high-quality recording up to 4K when offered by the provider (1920x1080 verified on Sky News Arabia) without reintroducing the slow file creation; 44/44 tests and 51/51 multi-window checks.
 
 ### Features
 
@@ -169,5 +171,7 @@ Second corrective release fixing the root cause of the still-broken recording: s
 - Root cause of the still-broken recording: the provider master playlist exposes five renditions and ffmpeg opened all of them before creating the file; under ten parallel tests this exceeded 60s and showed a recording with no file.
 - Added hls-select.js to fetch the playlist once, pick the lowest bandwidth variant (530185 instead of 4039200), resolve it against the final URL, pass the separate audio rendition, and fail open on any error.
 - New real no-retry test: a 262KB file appears in 5s standalone and 15s under ten concurrent tests, with Video and Audio verified inside the file.
+- Restored high-quality recording: v2.0.11 picked the lowest variant (416x234) for fast startup; now the highest BANDWIDTH variant is selected directly with its audio rendition — no variant enumeration delay and no quality cap.
+- Visual proof: a full-minute Sky News Arabia recording at 1920x1080 with Audio and a visible 1080p badge on replay.
 
 All 44 declared tests passed. Previous reports are archived, never left as current.

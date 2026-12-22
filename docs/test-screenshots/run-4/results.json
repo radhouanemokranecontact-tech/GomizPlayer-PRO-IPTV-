@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T22:59:53.123Z",
+  "generatedAt": "2026-12-22T17:31:55.165Z",
   "results": [
     {
       "name": "home renders",
@@ -63,17 +63,17 @@
     {
       "name": "navigate live",
       "ok": true,
-      "detail": "LOCAL TIME\n23:59:36\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather un"
+      "detail": "LOCAL TIME\n18:31:36\nTue, Dec 22, 2026\nWEATHER\n0°C\nWeather un"
     },
     {
       "name": "navigate guide",
       "ok": true,
-      "detail": "LOCAL TIME\n23:59:36\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather un"
+      "detail": "LOCAL TIME\n18:31:36\nTue, Dec 22, 2026\nWEATHER\n0°C\nWeather un"
     },
     {
       "name": "navigate favorites",
       "ok": true,
-      "detail": "LOCAL TIME\n23:59:37\nMon, Dec 21, 2026\nWEATHER\n0°C\nWeather un"
+      "detail": "LOCAL TIME\n18:31:37\nTue, Dec 22, 2026\nWEATHER\n0°C\nWeather un"
     },
     {
       "name": "navigate downloads",
@@ -83,7 +83,7 @@
     {
       "name": "navigate recordings",
       "ok": true,
-      "detail": "Recordings\n\n0 items\n\nNothing here yet\n\nNo recordings yet"
+      "detail": "Recordings\n\n11 items\n\nRec-A_2026-12-22T17-30-57-659Z.mp4\n256"
     },
     {
       "name": "multiview overlay",
@@ -150,8 +150,8 @@
       "name": "exercise safe buttons across pages",
       "ok": true,
       "detail": {
-        "clicked": 45,
-        "skipped": 11,
+        "clicked": 59,
+        "skipped": 17,
         "sample": [
           "home:Back",
           "home:Refresh",
@@ -180,7 +180,7 @@
       "name": "js-errors",
       "ok": true,
       "errors": [],
-      "networkErrors": 15
+      "networkErrors": 24
     }
   ],
   "errors": [
@@ -198,7 +198,16 @@
     "console: Failed to load resource: the server responded with a status of 400 ()",
     "console: Failed to load resource: the server responded with a status of 400 ()",
     "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
+    "console: Failed to load resource: the server responded with a status of 400 ()",
     "console: Failed to load resource: the server responded with a status of 400 ()"
   ],
-  "appLogTail": "\r\n\r\nDevTools listening on ws://127.0.0.1:9361/devtools/browser/8b3f49e4-8914-4253-8031-ceabc713938d\r\n"
+  "appLogTail": "\r\n\r\nDevTools listening on ws://127.0.0.1:9361/devtools/browser/ab949778-f2fa-4660-9e81-675e94a672ab\r\n"
 }

@@ -52,12 +52,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     t('live channel opens without error', !!player.open && !player.error, player);
     await page.screenshot({ path: path.join(shots, '01-live-before-record.png') });
     // Close the live player so its overlay cannot block the Recordings UI.
-    await page.locator('#playerBack').click().catch(() => {});
+    await page.evaluate(() => window.__novaTest.player().close());
     await sleep(400);
+    t('live player closed before recording', await page.evaluate(() => document.getElementById('playerRoot').hidden));
 
     const started = await page.evaluate((it) => window.api.recording.start(it.url, it.headers || {}, 'One Minute Sky', it.key), ch);
     t('one-minute recording started', !!(started && started.ok && started.path), started);
-    t('light HLS variant selected', !!(started && started.target && started.target.variant && /index__2\.m3u8/.test(started.target.variant)), started && started.target);
+    t('highest quality HLS variant selected', !!(started && started.target && /index__6\.m3u8/.test(started.target.variant || '') && /1920x1080/.test(started.target.resolution || '')), started && started.target);
     const t0 = Date.now();
     const sizes = [];
     for (let i = 0; i < 12; i += 1) {
@@ -106,6 +107,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     const after = file && fs.existsSync(file) ? fs.statSync(file).size : 0;
     t('file unchanged by replay', after === size, { before: size, after });
+    if (file) {
+      const ffmpeg = require(path.join(root, 'node_modules', 'ffmpeg-static'));
+      const p = spawn(ffmpeg, ['-hide_banner', '-i', file, '-f', 'null', '-'], { stdio: ['ignore', 'ignore', 'pipe'] });
+      let err = '';
+      p.stderr.on('data', (d) => { err += d.toString(); });
+      await new Promise((r) => p.on('exit', r));
+      const streams = err.match(/(Video:|Audio:)[^\n]*/g) || [];
+      t('recorded file is high quality with audio', /1920x1080/.test(err) && /Audio:/.test(err), streams);
+    }
   } catch (e) {
     t('record-replay harness', false, e.message);
   } finally {
